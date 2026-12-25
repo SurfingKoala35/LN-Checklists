@@ -1,0 +1,330 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Little Nightmares Collectibles</title>
+<style>
+body{margin:0;background:#15181c;color:#e8e6e1;font:16px/1.45 system-ui,sans-serif}
+main{max-width:720px;margin:auto;padding:16px}
+h1{margin:8px 0;color:#f2c230}
+h2{margin:28px 0 4px;border-bottom:1px solid #444;display:flex;justify-content:space-between}
+h2 small,.count{font-size:14px;color:#aaa;font-weight:normal}
+label{display:flex;gap:12px;padding:10px;margin:6px 0;background:#20252b;border-radius:8px;cursor:pointer}
+input[type=checkbox]{width:20px;height:20px;flex:none;accent-color:#f2c230}
+.card{background:#20252b;border-radius:8px;margin:8px 0;padding-bottom:6px}
+.tools{display:flex;gap:12px;align-items:center;flex-wrap:wrap;padding:0 10px 0 42px;font-size:14px}
+.tools a{color:#8ec5ff}
+.card img{display:block;width:180px;margin:6px 10px 4px 42px;border-radius:6px;cursor:zoom-in}
+.card img[hidden]{display:none}
+.card img.big{width:calc(100% - 52px)}
+.hide .card:has(label.done){display:none}
+label.done{opacity:.45} label.done span{text-decoration:line-through}
+b{color:#f2c230}
+progress{width:100%;height:14px;accent-color:#f2c230}
+button{background:#2c333b;color:#eee;border:1px solid #555;border-radius:6px;padding:8px 12px;margin:4px 4px 4px 0;cursor:pointer}
+#warn{color:#ff9a8a}
+
+/* dark, lantern-lit theme */
+html{background:#05070a}
+body{background:transparent;color:#b9b6ad;font-family:"Palatino Linotype",Palatino,"Book Antiqua",Georgia,serif}
+body::before{content:"";position:fixed;inset:0;z-index:-1;background:radial-gradient(ellipse at 50% 0,#1b2a30 0,#0a1014 45%,#030405 100%)}
+body::after{content:"";position:fixed;inset:0;pointer-events:none;box-shadow:inset 0 0 90px 15px #000;animation:flicker 7s infinite}
+@keyframes flicker{0%,100%,48%,52%{opacity:.85}50%{opacity:1}76%{opacity:.75}}
+@media (prefers-reduced-motion:reduce){body::after{animation:none}}
+h1{text-align:center;text-transform:uppercase;letter-spacing:.18em;font-weight:normal;color:#d9b44a;text-shadow:0 0 24px #d9a52a66}
+main>p{text-align:center;font-style:italic;color:#8d948f}
+h2{font-weight:normal;letter-spacing:.08em;color:#c9c3b0;border-bottom:1px solid #3a3322}
+.card{background:#0d1216e6;border:1px solid #1f282d;border-left:3px solid #5c4a1c;border-radius:3px;box-shadow:0 4px 14px #000a}
+.card:hover{border-left-color:#e0b63e;box-shadow:0 0 18px #d9a52a26}
+label{background:transparent;margin:0}
+b{color:#d9b44a;font-weight:normal;letter-spacing:.04em}
+input[type=checkbox],progress{accent-color:#c79a2b}
+progress{appearance:none;-webkit-appearance:none;height:8px;border:0;background:#141b1f}
+progress::-webkit-progress-bar{background:#141b1f}
+progress::-webkit-progress-value{background:#d9a52a;box-shadow:0 0 10px #d9a52a}
+progress::-moz-progress-bar{background:#d9a52a}
+button{font-family:inherit;background:#0f161a;color:#c9c3b0;border:1px solid #3a3322;border-radius:2px}
+button:hover{border-color:#d9b44a;color:#f0d689}
+.tools a{color:#7fa8ad}
+#glow{position:fixed;inset:0;pointer-events:none;z-index:5;--x:50%;--y:35%;
+background:radial-gradient(circle at var(--x) var(--y),#ffb84a2e 0,#ff9a2a14 90px,transparent 170px,#0007 340px);animation:flicker 4s infinite}
+@media (prefers-reduced-motion:reduce){#glow{animation:none}}
+</style>
+</head>
+<body>
+<div id="glow"></div>
+<main>
+<h1>Little Nightmares</h1>
+<p>15 DLC bottles, 12 huggable Nomes, 10 statues and 26 candles/lanterns, in play order. The 13th Nome is a story scene where Six eats it, so it is not listed.</p>
+<progress id="bar" value="0"></progress>
+<p class="count" id="total"></p>
+<button id="hide">Hide completed</button>
+<button id="reset">Reset for new run</button>
+<button id="lamp">Lantern: on</button>
+<button id="sound">Sound: on</button>
+<button id="save">Back up</button>
+<button id="load">Restore</button>
+<input type="file" id="file" accept=".json" hidden>
+<p id="warn"></p>
+<div id="list"></div>
+</main>
+<script>
+// N = Nome, S = statue, C = candle or lantern
+const chapters = [
+["DLC 1: The Depths", [
+"B|In the bathroom, on the sink at the back. Get there through the barred door on the left and climb up using the cage or crate.|dlc-1-6,dlc-1-7|0",
+"B|In the water-filled room, lower the big lever to its first position, drop in and swim through the right-hand pipe behind it. Look by the red barrel.|dlc-1-32,dlc-1-33|1",
+"B|Swim to the back of the water past the bridge and hop across the floating objects to a platform around the corner.|dlc-1-43,dlc-1-44|2",
+"B|After the boat and wooden planks, climb the rafters to a midway platform, sprint left and jump the gap.|dlc-1-76,dlc-1-77|3",
+"B|In the stair room near the end, on the right side: pull off the two loose boards.|dlc-1-95,dlc-1-96|4"
+], "d1"],
+["DLC 2: The Hideaway", [
+"B|Past the room with the caged Nome on a desk, climb the desk and go left through the hole in the wall. In the room with stacked TVs and drawings, by the hatch.|dlc-2-16,dlc-2-17|0",
+"B|From the furnace room, take the left ladder, follow the walkway to a second ladder and climb to the third floor. Under the stairs on the left.|dlc-2-23|1",
+"B|Push the minecart all the way left, climb on it, light up the wall shelves and climb to the higher back shelf.|dlc-2-51,dlc-2-52|2",
+"B|Back at the furnace room go right, pull the back-wall lever, crouch under the right doorway and slip past the Janitor. Under the stairs in the dark room.|dlc-2-76|3",
+"B|In the room with fallen filing cabinets, climb the cabinets, desk and drawer handles to the top, then cross the beam to the far left end.|dlc-2-99,dlc-2-100|4"
+], "d2"],
+["DLC 3: The Residence", [
+"B|Early on, past the hook swing and crack in the wall: climb chair and table, pull the light cord, then climb the bookshelf behind. On top.|dlc-3-5,dlc-3-6|0",
+"B|In the library, after the spotlight and portrait puzzles, go through the wall opening on the right.|dlc-3-17,dlc-3-18|1",
+"B|After unlocking the top floor door, follow the corridor beyond it. It is near the bottom of the screen.|dlc-3-46|2",
+"B|In the piano room, raise the statue from the ornate table, run back and forth on the keys to lower the painting, then jump from the piano to the shelf.|dlc-3-59,dlc-3-60|3",
+"B|Near the end, after the Lady is unmasked, keep going right past the downward corridor. Bottom right corner of that room.|dlc-3-67,dlc-3-68|4"
+], "d3"],
+["Chapter 1: The Prison", [
+"C|At the very start, walk right until you can't go further. The lantern stands in front of a small hatch.||0",
+"S|After the first hatch by the start, go up the stairs. It sits in an alcove just past the top.|1-1|3",
+"C|Open the fridge, then crawl through the small opening to its right. The lantern is inside.|1-6|1",
+"N|In the same little room beyond the opening right of the fridge. Hug it there.|1-7|2",
+"C|After the fridge, climb up, go right past the slugs and jump the gap. Look in the room with the lever.||4",
+"C|After you drop through the floor, sprint right past the slugs, go through the door and jump the gap. It is beside some planks.|1-8|5",
+"C|Follow the Nome right, avoid the Janitor and climb the rope on the right. In the bathroom, next to the sink.|1-10|6",
+"C|In the first watching-eye room, hide from the light and work right to the boxes. It is beside the metal grid before you climb.|1-12|7",
+"C|From the top of that grid, skip the upper level, drop down to the right, follow the boxes and crawl through the little metal cage into a storage room.|1-15|8",
+"N|In that same storage room past the little metal cage.|1-15|9",
+"S|Climb the metal grid in the eye room again. On the upper floor go all the way left, above the eye, into the open room. Bottom right corner.|1-16|10",
+"C|Past the electric bars, climb the stacked boxes (one back jump needed). Top floor, upper right corner, before the swinging boxes.|1-22|11",
+"C|Pull the drawer-room lever to cut the power, squeeze through the bars on the left and walk to the far left.|1-33|12",
+"N|Trapped just above that last lantern. Free it, then return to the drawer lever room: it is at the top left by the cabinet.|1-35|13"
+]],
+["Chapter 2: The Lair", [
+"C|Go up the first stairs into the first room. Use the chair to climb onto the desk.|2-1|0",
+"N|Drag the chair onto the blood-stained orange tile to open the door. Follow the Nome up the next stairs and check the far left of the landing.|2-4|1",
+"S|In the bathroom, climb the toilet to the sink, run and jump to the cabinet, climb on top, then jump to the shelf on the left.|2-8|2",
+"C|After the elevator, head left. Just after you crawl under a pipe, it is above you.|2-13|3",
+"C|After your cage drops and breaks open, go left and squeeze through the wall into the next room.|2-18|4",
+"C|Pass the timed door, climb that metal door and back jump from the top. The candle is right there.|2-26|5",
+"C|After the trapdoor, follow the vents until you drop down again.|2-36|6",
+"N|Climb the ladder by that lantern. Follow the Nome into the next room.|2-38|7",
+"S|After the elevator with the Janitor, move the block box left until the monkey's floorboard shifts. Drop down and go right to a large area: upper left.|2-48|8",
+"N|In the library, crawl under the table on the right to scare it out. It hides behind the first stack of books on the left.|2-65|9",
+"C|From the table on the right, climb the bookshelf. The candle is at the top by the hanging piano.|2-66|10",
+"C|After the piano, climb the bookshelf toward the screen. Before crossing the bridge to the left, jump up and pull yourself onto the ledge above.|2-70|11",
+"C|After luring the Janitor with the TV, head back through the library. About halfway, on the floor.|2-75|12",
+"C|Near the chapter end, in the vent: shortly after climbing up a ledge, before the arms reach in.|2-85|13"
+]],
+["Chapter 3: The Kitchen", [
+"S|Climb the plate container and push the plate right. Jump down, then turn back and take the hidden path between the containers and plate.|3-8|0",
+"C|From the big kitchen, climb the white cupboard at the upper right, cross the beam left and climb into the toilet room. On a shelf left of the toilets.|3-24|1",
+"N|After taking the key from the cook's bedroom, drop it by the elevator and go back to the toilet room. Upper left, beside the toilets.|3-30|2",
+"N|Ride the elevator, drop the key and go left to the carrot room. Throw the jumping jar, hug at once, then hide under the shelf behind it.|3-31|3",
+"N|Unlock the door past the kitchen, climb the table and take the vent. It is under the middle table.|3-36|4",
+"C|Upstairs by dumbwaiter, after moving both pieces of meat: before going down, go right and jump through the small opening at the upper right.|3-46|5",
+"S|In that same small room past the upper right opening.|3-47|6",
+"C|Follow the cook into the second kitchen. Climb the table, then the wooden barrels, up to the shelf.|3-58|8",
+"S|After taking the key in the second kitchen, hide, then drop through the hatch. Bottom left of the area below.|3-65|7"
+]],
+["Chapter 4: The Guest Area", [
+"C|As the chapter starts, drop to the pipe, turn around and enter the opening in the wall.|4-2|0",
+"N|Inside that same wall opening at the start, across from the lantern. Note: one guide says it only appears if you continue from Chapter 3, not Chapter Select.|4-3|1",
+"N|After swinging on the lamp past the stacked dishes, go all the way right and nudge the stool to uncover a secret room.|4-17|2",
+"C|In that same secret room behind the stool.|4-18|3",
+"C|Climb onto the long dining table where the guests are eating. Keep moving or they grab you.|4-22|4",
+"S|In the room with the cans, after the cook leaves, throw a can at the mirror. Climb the hidden path, follow the pipes and drop down.|4-35|5",
+"C|Take the cook's elevator up. It is in the hallway when you step out.||7",
+"N|From that elevator hallway, use the left door. In front of the sleeping guest's bed.|4-38|6",
+"C|Right after you finally escape the chasing guests.||8",
+"S|After the last Nome scene, climb the box, pass the window and climb the ladder. Go left, away from the elevator.|4-52|9"
+]],
+["Chapter 5: The Lady's Quarters", [
+"S|Break the eye pot in the Lady's bedroom for the key, return to the room she was in and climb her makeup table.|5-6|0"
+]]
+];
+const names = {N:"Nome", S:"Statue", B:"Flotsam bottle", C:"Candle/lantern"};
+const KEY = "littleNightmares2";
+let done = {};
+try { done = JSON.parse(localStorage.getItem(KEY)) || {}; }
+catch (e) { warn("This browser is blocking saving. Use Back up to keep progress."); }
+
+function warn(t){ document.getElementById("warn").textContent = t; }
+function store(){
+  try { localStorage.setItem(KEY, JSON.stringify(done)); }
+  catch (e) { warn("Progress could not be saved. Use Back up to keep it."); }
+}
+
+const list = document.getElementById("list");
+let picking = null;
+const PKEY = KEY + "-photos";
+let photos = {};
+try { photos = JSON.parse(localStorage.getItem(PKEY)) || {}; } catch (e) {}
+const picker = document.createElement("input");
+picker.type = "file"; picker.accept = "image/*";
+function showPhotos(){
+  document.querySelectorAll("[data-photo]").forEach(t => {
+    const src = photos[t.dataset.photo];
+    t.hidden = !src; if (src) t.src = src;
+  });
+}
+function storePhotos(){
+  try { localStorage.setItem(PKEY, JSON.stringify(photos)); }
+  catch (e) { warn("Picture storage is full or blocked. Use Back up to keep your pictures."); }
+}
+picker.onchange = () => {
+  const f = picker.files[0];
+  if (!f) return;
+  const url = URL.createObjectURL(f), im = new Image();
+  im.onload = () => {
+    const cv = document.createElement("canvas");
+    const s = Math.min(1, 640 / im.width);
+    cv.width = im.width * s; cv.height = im.height * s;
+    cv.getContext("2d").drawImage(im, 0, 0, cv.width, cv.height);
+    photos[picking] = cv.toDataURL("image/jpeg", 0.7);
+    URL.revokeObjectURL(url); storePhotos(); showPhotos(); picker.value = "";
+  };
+  im.onerror = () => warn("That picture could not be read.");
+  im.src = url;
+};
+const num = {N:0, S:0, C:0};
+chapters.forEach(([title, items, key], c) => {
+  // main chapters keep their old save slots even though the DLC now sits above them
+  const ck = key || String(c - 3);
+  if (key) num.B = 0;
+  const sec = document.createElement("section");
+  sec.innerHTML = "<h2>" + title + "<small></small></h2>";
+  items.forEach((line, i) => {
+    const [type, text, img, slot] = line.split("|");
+    const card = document.createElement("div");
+    card.className = "card";
+    const label = document.createElement("label");
+    label.innerHTML = '<input type="checkbox" data-id="' + ck + "-" + slot + '" data-type="' + type + '"><span><b>' +
+      names[type] + " " + (++num[type]) + ":</b> " + text + "</span>";
+    card.appendChild(label);
+    const id = ck + "-" + slot;
+    const tools = document.createElement("div");
+    tools.className = "tools";
+    if (img) tools.innerHTML = img.split(",").map((n, k, all) =>
+      '<a target="_blank" rel="noreferrer" href="https://www.powerpyx.com/wp-content/uploads/little-nightmares-enhanced-' +
+      (n.startsWith("dlc") ? n : "chapter-" + n) + '.jpg">See guide screenshot' + (all.length > 1 ? " " + (k + 1) : "") + ' ↗</a>').join("");
+    const add = document.createElement("button");
+    add.textContent = "Add my picture";
+    add.onclick = () => { picking = id; picker.click(); };
+    const thumb = document.createElement("img");
+    thumb.dataset.photo = id; thumb.alt = "My screenshot of this spot"; thumb.hidden = true;
+    thumb.onclick = () => thumb.classList.toggle("big");
+    tools.appendChild(add);
+    card.append(tools, thumb);
+    sec.appendChild(card);
+  });
+  list.appendChild(sec);
+});
+const boxes = [...document.querySelectorAll("[data-id]")];
+
+function refresh(){
+  boxes.forEach(b => {
+    b.checked = !!done[b.dataset.id];
+    b.parentElement.classList.toggle("done", b.checked);
+  });
+  const count = t => {
+    const all = boxes.filter(b => b.dataset.type === t);
+    return all.filter(b => b.checked).length + "/" + all.length;
+  };
+  const n = boxes.filter(b => b.checked).length;
+  const bar = document.getElementById("bar");
+  bar.max = boxes.length; bar.value = n;
+  document.getElementById("total").textContent =
+    n + "/" + boxes.length + " found  •  Nomes " + count("N") +
+    "  •  Bottles " + count("B") +
+    "  •  Statues " + count("S") + "  •  Candles " + count("C");
+  document.querySelectorAll("section").forEach(s => {
+    const all = s.querySelectorAll("input");
+    s.querySelector("small").textContent = s.querySelectorAll("input:checked").length + "/" + all.length;
+  });
+}
+list.addEventListener("change", e => {
+  done[e.target.dataset.id] = e.target.checked;
+  store(); refresh();
+});
+document.getElementById("hide").onclick = e => {
+  e.target.textContent = document.body.classList.toggle("hide") ? "Show completed" : "Hide completed";
+};
+document.getElementById("reset").onclick = () => {
+  if (confirm("Uncheck everything?")) { done = {}; store(); refresh(); }
+};
+document.getElementById("save").onclick = () => {
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([JSON.stringify({done, photos})], {type:"application/json"}));
+  a.download = "little-nightmares-progress.json";
+  a.click();
+};
+const file = document.getElementById("file");
+document.getElementById("load").onclick = () => file.click();
+file.onchange = async () => {
+  try {
+    const saved = JSON.parse(await file.files[0].text());
+    done = saved.done || {}; photos = saved.photos || {};
+    store(); storePhotos(); refresh(); showPhotos();
+  }
+  catch (e) { warn("That file could not be read."); }
+  file.value = "";
+};
+refresh();
+showPhotos();
+
+// candle snuff: a short puff of noise, then a few fading crackles
+let audio = null, muted = false;
+function snuff(){
+  if (muted) return;
+  try {
+    audio = audio || new (window.AudioContext || window.webkitAudioContext)();
+    audio.resume();
+    const rate = audio.sampleRate, buf = audio.createBuffer(1, rate * 0.8, rate);
+    const d = buf.getChannelData(0);
+    for (let i = 0; i < d.length; i++) {
+      const t = i / rate;
+      const puff = Math.exp(-t * 18);
+      const hiss = 0.25 * Math.exp(-t * 5);
+      const crackle = Math.random() < 0.0015 ? Math.exp(-t * 4) * 2 : 0;
+      d[i] = (Math.random() * 2 - 1) * Math.min(1, puff + hiss + crackle);
+    }
+    const src = audio.createBufferSource(), filter = audio.createBiquadFilter(), vol = audio.createGain();
+    src.buffer = buf;
+    filter.type = "lowpass";
+    filter.frequency.setValueAtTime(6000, audio.currentTime);
+    filter.frequency.exponentialRampToValueAtTime(700, audio.currentTime + 0.8);
+    vol.gain.value = 0.35;
+    src.connect(filter).connect(vol).connect(audio.destination);
+    src.start();
+  } catch (e) {}
+}
+list.addEventListener("change", e => { if (e.target.checked) snuff(); });
+document.getElementById("sound").onclick = e => {
+  muted = !muted;
+  e.target.textContent = "Sound: " + (muted ? "off" : "on");
+};
+
+const glow = document.getElementById("glow");
+function follow(e){
+  glow.style.setProperty("--x", e.clientX + "px");
+  glow.style.setProperty("--y", e.clientY + "px");
+}
+addEventListener("pointermove", follow);
+addEventListener("pointerdown", follow);
+document.getElementById("lamp").onclick = e => {
+  glow.hidden = !glow.hidden;
+  e.target.textContent = "Lantern: " + (glow.hidden ? "off" : "on");
+};
+</script>
+</body>
+</html>

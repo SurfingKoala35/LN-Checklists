@@ -1,0 +1,295 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Little Nightmares II Collectibles</title>
+<style>
+body{margin:0;background:#15181c;color:#e8e6e1;font:16px/1.45 system-ui,sans-serif}
+main{max-width:720px;margin:auto;padding:16px}
+h1{margin:8px 0;color:#f2c230}
+h2{margin:28px 0 4px;border-bottom:1px solid #444;display:flex;justify-content:space-between}
+h2 small,.count{font-size:14px;color:#aaa;font-weight:normal}
+label{display:flex;gap:12px;padding:10px;margin:6px 0;background:#20252b;border-radius:8px;cursor:pointer}
+input[type=checkbox]{width:20px;height:20px;flex:none;accent-color:#f2c230}
+.card{background:#20252b;border-radius:8px;margin:8px 0;padding-bottom:6px}
+.tools{display:flex;gap:12px;align-items:center;flex-wrap:wrap;padding:0 10px 0 42px;font-size:14px}
+.tools a{color:#8ec5ff}
+.card img{display:block;width:180px;margin:6px 10px 4px 42px;border-radius:6px;cursor:zoom-in}
+.card img[hidden]{display:none}
+.card img.big{width:calc(100% - 52px)}
+.hide .card:has(label.done){display:none}
+label.done{opacity:.45} label.done span{text-decoration:line-through}
+b{color:#f2c230}
+progress{width:100%;height:14px;accent-color:#f2c230}
+button{background:#2c333b;color:#eee;border:1px solid #555;border-radius:6px;padding:8px 12px;margin:4px 4px 4px 0;cursor:pointer}
+#warn{color:#ff9a8a}
+
+/* dark, lantern-lit theme */
+html{background:#05070a}
+body{background:transparent;color:#b9b6ad;font-family:"Palatino Linotype",Palatino,"Book Antiqua",Georgia,serif}
+body::before{content:"";position:fixed;inset:0;z-index:-1;background:radial-gradient(ellipse at 50% 0,#1b2a30 0,#0a1014 45%,#030405 100%)}
+body::after{content:"";position:fixed;inset:0;pointer-events:none;box-shadow:inset 0 0 90px 15px #000;animation:flicker 7s infinite}
+@keyframes flicker{0%,100%,48%,52%{opacity:.85}50%{opacity:1}76%{opacity:.75}}
+@media (prefers-reduced-motion:reduce){body::after{animation:none}}
+h1{text-align:center;text-transform:uppercase;letter-spacing:.18em;font-weight:normal;color:#d9b44a;text-shadow:0 0 24px #d9a52a66}
+main>p{text-align:center;font-style:italic;color:#8d948f}
+h2{font-weight:normal;letter-spacing:.08em;color:#c9c3b0;border-bottom:1px solid #3a3322}
+.card{background:#0d1216e6;border:1px solid #1f282d;border-left:3px solid #5c4a1c;border-radius:3px;box-shadow:0 4px 14px #000a}
+.card:hover{border-left-color:#e0b63e;box-shadow:0 0 18px #d9a52a26}
+label{background:transparent;margin:0}
+b{color:#d9b44a;font-weight:normal;letter-spacing:.04em}
+input[type=checkbox],progress{accent-color:#c79a2b}
+progress{appearance:none;-webkit-appearance:none;height:8px;border:0;background:#141b1f}
+progress::-webkit-progress-bar{background:#141b1f}
+progress::-webkit-progress-value{background:#d9a52a;box-shadow:0 0 10px #d9a52a}
+progress::-moz-progress-bar{background:#d9a52a}
+button{font-family:inherit;background:#0f161a;color:#c9c3b0;border:1px solid #3a3322;border-radius:2px}
+button:hover{border-color:#d9b44a;color:#f0d689}
+.tools a{color:#7fa8ad}
+#glow{position:fixed;inset:0;pointer-events:none;z-index:5;--x:50%;--y:35%;
+background:radial-gradient(circle at var(--x) var(--y),#ffb84a2e 0,#ff9a2a14 90px,transparent 170px,#0007 340px);animation:flicker 4s infinite}
+@media (prefers-reduced-motion:reduce){#glow{animation:none}}
+/* cold TV static theme */
+html{background:#03070a}
+body{color:#a9bcc4;font-family:"Courier New",ui-monospace,monospace}
+body::before{background:repeating-linear-gradient(0deg,#ffffff08 0 1px,transparent 1px 4px),radial-gradient(ellipse at 50% 0,#173844 0,#08151c 50%,#020406 100%)}
+h1{color:#9ff3ef;text-shadow:2px 0 #e0479e99,-2px 0 #3fd8ff99,0 0 20px #5fe8e455;animation:glitch 5s infinite steps(1)}
+@keyframes glitch{0%,100%{transform:none}92%{transform:translateX(3px) skewX(-8deg)}94%{transform:translateX(-3px)}96%{transform:none}}
+h2{color:#c3dde2;border-color:#1f4650}
+.card{background:#08141ae6;border-color:#173038;border-left-color:#24606a}
+.card:hover{border-left-color:#8ff5f0;box-shadow:0 0 18px #5fe8e433}
+b{color:#8feeea}
+input[type=checkbox],progress{accent-color:#4fd6d2}
+progress,progress::-webkit-progress-bar{background:#0e2229}
+progress::-webkit-progress-value{background:#6fe9e4;box-shadow:0 0 10px #6fe9e4}
+progress::-moz-progress-bar{background:#6fe9e4}
+button{background:#0a1a21;color:#c3dde2;border-color:#1f4650}
+button:hover{border-color:#8ff5f0;color:#d8fffd}
+.tools a{color:#7fc4ff}
+#glow{background:radial-gradient(circle at var(--x) var(--y),#e6fbff30 0,#bfefff1c 110px,transparent 170px,#0006 360px);animation:none}
+@media (prefers-reduced-motion:reduce){h1{animation:none}}
+</style>
+</head>
+<body>
+<div id="glow"></div>
+<main>
+<h1>Little Nightmares II</h1>
+<p>18 Glitching Remains (all of them unlock the secret ending) and 9 hats, in play order.</p>
+<progress id="bar" value="0"></progress>
+<p class="count" id="total"></p>
+<button id="hide">Hide completed</button>
+<button id="reset">Reset for new run</button>
+<button id="lamp">Flashlight: on</button>
+<button id="sound">Sound: on</button>
+<button id="save">Back up</button>
+<button id="load">Restore</button>
+<input type="file" id="file" accept=".json" hidden>
+<p id="warn"></p>
+<div id="list"></div>
+</main>
+<script>
+// N = Nome, S = statue, C = candle or lantern
+const chapters = [
+["Chapter 1: The Wilderness", [
+"R|At the broken bridge, drop down but don't climb the far side. Crouch through the small tunnel on the right, near a shovel.|https://www.gamepressure.com/little-nightmares-ii/gfx/word/25660109.jpg|0",
+"R|Just after sliding down the hollow log, before the bear traps. Duck back under the log into a small cave.|https://www.gamepressure.com/little-nightmares-ii/gfx/word/25660171.jpg|1",
+"H|Raccoon Hat. In the first house, go through the kitchen into the hallway, run toward the screen and take the door on the left. On the floor.|https://www.gameskinny.com/wp-content/uploads/gameskinnyc/r/a/c/raccoonhat-00f8c.jpg|2",
+"H|Nome Hat (needs The Nome's Attic DLC). After getting the attic key, follow the Nome, flush it out of hiding spots and guide it past the traps, onto carts and shelves. Open the chain-link door and turn on the lights; it ends in the switch room.|https://www.gameskinny.com/wp-content/uploads/gameskinnyc/n/o/m/nome-8a955.jpg|3",
+"R|After leaving the house with Six, find the outhouse in the background. Six boosts you to the handle.|https://www.gamepressure.com/little-nightmares-ii/gfx/word/25660218.jpg|4",
+"H|Rain Hat. After the Hunter, cross the broken bridge with Six, climb the tower of cages and jump on the hanging cage until it falls. It is inside.|https://www.gameskinny.com/wp-content/uploads/gameskinnyc/r/a/i/rain-491c4.jpg|5",
+"R|After riding the door across the water, go to the far end of the beach past the boxes, beside a TV.|https://www.gamepressure.com/little-nightmares-ii/gfx/word/25660281.jpg|6"
+]],
+["Chapter 2: The School", [
+"R|Before the school. After Six pulls you up the rope, climb the stairs with the TVs. It is by the TV near the collapsed stairs.|https://www.gamepressure.com/little-nightmares-ii/gfx/word/178068312.jpg|0",
+"R|In the playground outside the school, near the dumpster and bike where the L-shaped building meets. Approach the right corner to make it appear.|https://www.gamepressure.com/little-nightmares-ii/gfx/word/178068359.jpg|1",
+"H|Soccer Ball Hat. By the main entrance, climb the front steps, jump over the railing onto the dumpster.|https://www.gameskinny.com/wp-content/uploads/gameskinnyc/s/o/c/soccerball-cbe9a.jpg|2",
+"R|In the hallway after the bullies and broken door, open the third locker (the one without a latch).|https://www.gamepressure.com/little-nightmares-ii/gfx/word/178068406.jpg|3",
+"H|Tin Can Hat. In the library, push the rolling ladder one shelf over and climb up.|https://www.gameskinny.com/wp-content/uploads/gameskinnyc/s/c/h/school6-e2f84.jpg|4",
+"R|On the stairs behind the library, before the chess puzzle. Run up and turn left, by the broken railing.|https://www.gamepressure.com/little-nightmares-ii/gfx/word/178068453.jpg|5",
+"R|After the chess puzzle, roll the dish cart away from the door. Go through and find it on top of the chest freezer in the pantry.|https://www.gamepressure.com/little-nightmares-ii/gfx/word/178068515.jpg|6",
+"R|After escaping the school, leave the main road for the dark alley with a paper boat, past the dumpster and high ledge.|https://www.gamepressure.com/little-nightmares-ii/gfx/word/178068578.jpg|7"
+]],
+["Chapter 3: The Hospital", [
+"R|Right after getting the flashlight, go to the far end of the T-shaped ward room, toward the closed door and wagon.|https://www.gamepressure.com/little-nightmares-ii/chapter-3-hospital/z2e28c|0",
+"H|Teddy Bear Hat. In the playroom with stuffed animals off the X-ray room, climb the shelves on the right wall.|https://www.gameskinny.com/wp-content/uploads/gameskinnyc/t/e/d/teddy-a939e.jpg|1",
+"R|In the prosthetics hallway with cages, turn left from the doorway and go to the end, by the mannequin shelves.|https://www.gamepressure.com/little-nightmares-ii/chapter-3-hospital/z2e28c|2",
+"R|In the hallway with reaching arms, run to the metal bars, squeeze through the gap and take the door on the left.|https://www.gamepressure.com/little-nightmares-ii/chapter-3-hospital/z2e28c|3",
+"R|In the shower room, pull the box from the wall to reveal a vent and go through.|https://www.gamepressure.com/little-nightmares-ii/chapter-3-hospital/z2e28c|4",
+"H|Bandage Hat. In the morgue, pull out the left drawer so Six can push you into the next room. Open the bottom drawer behind the table.|https://www.gameskinny.com/wp-content/uploads/gameskinnyc/b/a/n/bandage-b826a.jpg|5"
+]],
+["Chapter 4: Pale City", [
+"R|Right after leaving the hospital, climb down the open manhole in the alley. On the planks in the sewer.|https://www.gamepressure.com/little-nightmares-ii/gfx/word/25691937.jpg|0",
+"R|After the first elevator, at the far side of the room pull the box from the lower left wall and go through the opening.|https://www.gamepressure.com/little-nightmares-ii/gfx/word/25691812.jpg|1",
+"R|On the rooftops near the signal tower, go behind the wooden fence, climb the crates and jump through the window.|https://www.gamepressure.com/little-nightmares-ii/gfx/word/25691843.jpg|2",
+"H|Mail Carrier Hat. In the mailroom after getting the remote, drop into the gap in the letter room and push against the left wall to find a hidden tunnel.|https://www.gameskinny.com/wp-content/uploads/gameskinnyc/m/a/i/mail-36993.jpg|3",
+"R|Ride the clothes-hanger zipline across the street, then get in through the open window on the roof. Run into the boy's shadow.|https://www.gamepressure.com/little-nightmares-ii/gfx/word/25691890.jpg|4",
+"H|Newsie Hat. In the electrified shop, pull the shopping cart over from the right and climb to the top shelves.|https://www.gameskinny.com/wp-content/uploads/gameskinnyc/n/e/w/newsie-91e1d.jpg|5"
+]]
+];
+const names = {R:"Glitching Remains", H:"Hat"};
+const KEY = "littleNightmaresII-sequel";
+let done = {};
+try { done = JSON.parse(localStorage.getItem(KEY)) || {}; }
+catch (e) { warn("This browser is blocking saving. Use Back up to keep progress."); }
+
+function warn(t){ document.getElementById("warn").textContent = t; }
+function store(){
+  try { localStorage.setItem(KEY, JSON.stringify(done)); }
+  catch (e) { warn("Progress could not be saved. Use Back up to keep it."); }
+}
+
+const list = document.getElementById("list");
+let picking = null;
+const PKEY = KEY + "-photos";
+let photos = {};
+try { photos = JSON.parse(localStorage.getItem(PKEY)) || {}; } catch (e) {}
+const picker = document.createElement("input");
+picker.type = "file"; picker.accept = "image/*";
+function showPhotos(){
+  document.querySelectorAll("[data-photo]").forEach(t => {
+    const src = photos[t.dataset.photo];
+    t.hidden = !src; if (src) t.src = src;
+  });
+}
+function storePhotos(){
+  try { localStorage.setItem(PKEY, JSON.stringify(photos)); }
+  catch (e) { warn("Picture storage is full or blocked. Use Back up to keep your pictures."); }
+}
+picker.onchange = () => {
+  const f = picker.files[0];
+  if (!f) return;
+  const url = URL.createObjectURL(f), im = new Image();
+  im.onload = () => {
+    const cv = document.createElement("canvas");
+    const s = Math.min(1, 640 / im.width);
+    cv.width = im.width * s; cv.height = im.height * s;
+    cv.getContext("2d").drawImage(im, 0, 0, cv.width, cv.height);
+    photos[picking] = cv.toDataURL("image/jpeg", 0.7);
+    URL.revokeObjectURL(url); storePhotos(); showPhotos(); picker.value = "";
+  };
+  im.onerror = () => warn("That picture could not be read.");
+  im.src = url;
+};
+const num = {R:0, H:0};
+chapters.forEach(([title, items, key], c) => {
+  // main chapters keep their old save slots even though the DLC now sits above them
+  const ck = String(c);
+  const sec = document.createElement("section");
+  sec.innerHTML = "<h2>" + title + "<small></small></h2>";
+  items.forEach((line, i) => {
+    const [type, text, img, slot] = line.split("|");
+    const card = document.createElement("div");
+    card.className = "card";
+    const label = document.createElement("label");
+    label.innerHTML = '<input type="checkbox" data-id="' + ck + "-" + slot + '" data-type="' + type + '"><span><b>' +
+      names[type] + " " + (++num[type]) + ":</b> " + text + "</span>";
+    card.appendChild(label);
+    const id = ck + "-" + slot;
+    const tools = document.createElement("div");
+    tools.className = "tools";
+    if (img) tools.innerHTML = '<a target="_blank" rel="noreferrer" href="' + img + '">' +
+      (img.endsWith(".jpg") ? "See guide screenshot" : "Open guide page") + " ↗</a>";
+    const add = document.createElement("button");
+    add.textContent = "Add my picture";
+    add.onclick = () => { picking = id; picker.click(); };
+    const thumb = document.createElement("img");
+    thumb.dataset.photo = id; thumb.alt = "My screenshot of this spot"; thumb.hidden = true;
+    thumb.onclick = () => thumb.classList.toggle("big");
+    tools.appendChild(add);
+    card.append(tools, thumb);
+    sec.appendChild(card);
+  });
+  list.appendChild(sec);
+});
+const boxes = [...document.querySelectorAll("[data-id]")];
+
+function refresh(){
+  boxes.forEach(b => {
+    b.checked = !!done[b.dataset.id];
+    b.parentElement.classList.toggle("done", b.checked);
+  });
+  const count = t => {
+    const all = boxes.filter(b => b.dataset.type === t);
+    return all.filter(b => b.checked).length + "/" + all.length;
+  };
+  const n = boxes.filter(b => b.checked).length;
+  const bar = document.getElementById("bar");
+  bar.max = boxes.length; bar.value = n;
+  document.getElementById("total").textContent =
+    n + "/" + boxes.length + " found  •  Glitching Remains " + count("R") + "  •  Hats " + count("H");
+  document.querySelectorAll("section").forEach(s => {
+    const all = s.querySelectorAll("input");
+    s.querySelector("small").textContent = s.querySelectorAll("input:checked").length + "/" + all.length;
+  });
+}
+list.addEventListener("change", e => {
+  done[e.target.dataset.id] = e.target.checked;
+  store(); refresh();
+});
+document.getElementById("hide").onclick = e => {
+  e.target.textContent = document.body.classList.toggle("hide") ? "Show completed" : "Hide completed";
+};
+document.getElementById("reset").onclick = () => {
+  if (confirm("Uncheck everything?")) { done = {}; store(); refresh(); }
+};
+document.getElementById("save").onclick = () => {
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([JSON.stringify({done, photos})], {type:"application/json"}));
+  a.download = "little-nightmares-2-progress.json";
+  a.click();
+};
+const file = document.getElementById("file");
+document.getElementById("load").onclick = () => file.click();
+file.onchange = async () => {
+  try {
+    const saved = JSON.parse(await file.files[0].text());
+    done = saved.done || {}; photos = saved.photos || {};
+    store(); storePhotos(); refresh(); showPhotos();
+  }
+  catch (e) { warn("That file could not be read."); }
+  file.value = "";
+};
+refresh();
+showPhotos();
+
+// short burst of TV static
+let audio = null, muted = false;
+function snuff(){
+  if (muted) return;
+  try {
+    audio = audio || new (window.AudioContext || window.webkitAudioContext)();
+    audio.resume();
+    const rate = audio.sampleRate, buf = audio.createBuffer(1, rate * 0.35, rate);
+    const d = buf.getChannelData(0);
+    for (let i = 0; i < d.length; i++) {
+      const t = i / rate, gate = Math.sin(t * 190) > -0.3 ? 1 : 0.15;
+      d[i] = (Math.random() * 2 - 1) * gate * (1 - i / d.length);
+    }
+    const src = audio.createBufferSource(), filter = audio.createBiquadFilter(), vol = audio.createGain();
+    src.buffer = buf; filter.type = "bandpass"; filter.frequency.value = 3000; filter.Q.value = 0.6;
+    vol.gain.value = 0.3;
+    src.connect(filter).connect(vol).connect(audio.destination);
+    src.start();
+  } catch (e) {}
+}
+list.addEventListener("change", e => { if (e.target.checked) snuff(); });
+document.getElementById("sound").onclick = e => {
+  muted = !muted;
+  e.target.textContent = "Sound: " + (muted ? "off" : "on");
+};
+
+const glow = document.getElementById("glow");
+function follow(e){
+  glow.style.setProperty("--x", e.clientX + "px");
+  glow.style.setProperty("--y", e.clientY + "px");
+}
+addEventListener("pointermove", follow);
+addEventListener("pointerdown", follow);
+document.getElementById("lamp").onclick = e => {
+  glow.hidden = !glow.hidden;
+  e.target.textContent = "Flashlight: " + (glow.hidden ? "off" : "on");
+};
+</script>
+</body>
+</html>

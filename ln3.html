@@ -1,0 +1,349 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Little Nightmares III Collectibles</title>
+<style>
+body{margin:0;background:#15181c;color:#e8e6e1;font:16px/1.45 system-ui,sans-serif}
+main{max-width:720px;margin:auto;padding:16px}
+h1{margin:8px 0;color:#f2c230}
+h2{margin:28px 0 4px;border-bottom:1px solid #444;display:flex;justify-content:space-between}
+h2 small,.count{font-size:14px;color:#aaa;font-weight:normal}
+label{display:flex;gap:12px;padding:10px;margin:6px 0;background:#20252b;border-radius:8px;cursor:pointer}
+input[type=checkbox]{width:20px;height:20px;flex:none;accent-color:#f2c230}
+.card{background:#20252b;border-radius:8px;margin:8px 0;padding-bottom:6px}
+.tools{display:flex;gap:12px;align-items:center;flex-wrap:wrap;padding:0 10px 0 42px;font-size:14px}
+.tools a{color:#8ec5ff}
+.card img{display:block;width:180px;margin:6px 10px 4px 42px;border-radius:6px;cursor:zoom-in}
+.card img[hidden]{display:none}
+.card img.big{width:calc(100% - 52px)}
+.hide .card:has(label.done){display:none}
+label.done{opacity:.45} label.done span{text-decoration:line-through}
+b{color:#f2c230}
+progress{width:100%;height:14px;accent-color:#f2c230}
+button{background:#2c333b;color:#eee;border:1px solid #555;border-radius:6px;padding:8px 12px;margin:4px 4px 4px 0;cursor:pointer}
+#warn{color:#ff9a8a}
+
+/* dark, lantern-lit theme */
+html{background:#05070a}
+body{background:transparent;color:#b9b6ad;font-family:"Palatino Linotype",Palatino,"Book Antiqua",Georgia,serif}
+body::before{content:"";position:fixed;inset:0;z-index:-1;background:radial-gradient(ellipse at 50% 0,#1b2a30 0,#0a1014 45%,#030405 100%)}
+body::after{content:"";position:fixed;inset:0;pointer-events:none;box-shadow:inset 0 0 90px 15px #000;animation:flicker 7s infinite}
+@keyframes flicker{0%,100%,48%,52%{opacity:.85}50%{opacity:1}76%{opacity:.75}}
+@media (prefers-reduced-motion:reduce){body::after{animation:none}}
+h1{text-align:center;text-transform:uppercase;letter-spacing:.18em;font-weight:normal;color:#d9b44a;text-shadow:0 0 24px #d9a52a66}
+main>p{text-align:center;font-style:italic;color:#8d948f}
+h2{font-weight:normal;letter-spacing:.08em;color:#c9c3b0;border-bottom:1px solid #3a3322}
+.card{background:#0d1216e6;border:1px solid #1f282d;border-left:3px solid #5c4a1c;border-radius:3px;box-shadow:0 4px 14px #000a}
+.card:hover{border-left-color:#e0b63e;box-shadow:0 0 18px #d9a52a26}
+label{background:transparent;margin:0}
+b{color:#d9b44a;font-weight:normal;letter-spacing:.04em}
+input[type=checkbox],progress{accent-color:#c79a2b}
+progress{appearance:none;-webkit-appearance:none;height:8px;border:0;background:#141b1f}
+progress::-webkit-progress-bar{background:#141b1f}
+progress::-webkit-progress-value{background:#d9a52a;box-shadow:0 0 10px #d9a52a}
+progress::-moz-progress-bar{background:#d9a52a}
+button{font-family:inherit;background:#0f161a;color:#c9c3b0;border:1px solid #3a3322;border-radius:2px}
+button:hover{border-color:#d9b44a;color:#f0d689}
+.tools a{color:#7fa8ad}
+#glow{position:fixed;inset:0;pointer-events:none;z-index:5;--x:50%;--y:35%;
+background:radial-gradient(circle at var(--x) var(--y),#ffb84a2e 0,#ff9a2a14 90px,transparent 170px,#0007 340px);animation:flicker 4s infinite}
+@media (prefers-reduced-motion:reduce){#glow{animation:none}}
+/* faded carnival theme */
+html{background:#0a0510}
+body{color:#c2b2c6;font-family:Georgia,"Times New Roman",serif}
+body::before{background:repeating-linear-gradient(90deg,#ffffff05 0 40px,transparent 40px 80px),radial-gradient(ellipse at 50% 0,#3b1c47 0,#1a0c22 50%,#06030a 100%)}
+h1{color:#e3a1b8;text-shadow:0 0 22px #b45fd866;animation:none}
+h2{color:#ddc3dc;border-color:#4a2a56}
+.card{background:#160b1de6;border-color:#2e1a38;border-left-color:#6d3a63}
+.card:hover{border-left-color:#f0a8c4;box-shadow:0 0 18px #c873e033}
+b{color:#e3a1b8}
+input[type=checkbox],progress{accent-color:#b765b8}
+progress,progress::-webkit-progress-bar{background:#1e1028}
+progress::-webkit-progress-value{background:#d487b8;box-shadow:0 0 10px #d487b8}
+progress::-moz-progress-bar{background:#d487b8}
+button{background:#180c20;color:#ddc3dc;border-color:#4a2a56}
+button:hover{border-color:#f0a8c4;color:#ffe0ec}
+.tools a{color:#b9a4ff}
+#glow{background:radial-gradient(circle at var(--x) var(--y),#d9a0ff30 0,#b968e01a 110px,transparent 180px,#0006 360px);animation:none}
+</style>
+</head>
+<body>
+<div id="glow"></div>
+<main>
+<h1>Little Nightmares III</h1>
+<p>79 collectibles in play order, DLC first. Low's arrows help with crows and statues.</p>
+<progress id="bar" value="0"></progress>
+<p class="count" id="total"></p>
+<button id="hide">Hide completed</button>
+<button id="reset">Reset for new run</button>
+<button id="lamp">Lamp: on</button>
+<button id="sound">Sound: on</button>
+<button id="save">Back up</button>
+<button id="load">Restore</button>
+<input type="file" id="file" accept=".json" hidden>
+<p id="warn"></p>
+<div id="list"></div>
+</main>
+<script>
+// N = Nome, S = statue, C = candle or lantern
+const chapters = [
+["DLC 1: The Backstage", [
+"P|In the first room after the opening corridor. Press the button to reveal it.|https://www.powerpyx.com/wp-content/uploads/little-nightmares-III-dlc1-walkthrough-2.jpg https://www.powerpyx.com/wp-content/uploads/little-nightmares-III-dlc1-walkthrough-3.jpg|0",
+"P|Past the shower room, cross the wooden plank near the door.|https://www.powerpyx.com/wp-content/uploads/little-nightmares-III-dlc1-walkthrough-11.jpg https://www.powerpyx.com/wp-content/uploads/little-nightmares-III-dlc1-walkthrough-12.jpg|1",
+"P|After the vents, go through the first door on the right of the corridor.|https://www.powerpyx.com/wp-content/uploads/little-nightmares-III-dlc1-walkthrough-21.jpg https://www.powerpyx.com/wp-content/uploads/little-nightmares-III-dlc1-walkthrough-22.jpg|2",
+"P|At the top of the shelves you climb before the room on the left.|https://www.powerpyx.com/wp-content/uploads/little-nightmares-III-dlc1-walkthrough-29.jpg https://www.powerpyx.com/wp-content/uploads/little-nightmares-III-dlc1-walkthrough-30.jpg|3",
+"P|Inside the cable car. Get it before pulling the lever.|https://www.powerpyx.com/wp-content/uploads/little-nightmares-III-dlc1-walkthrough-38.jpg https://www.powerpyx.com/wp-content/uploads/little-nightmares-III-dlc1-walkthrough-39.jpg|4",
+"P|After the cable car ride, follow the corridor leading away from the screen to its end.|https://www.powerpyx.com/wp-content/uploads/little-nightmares-III-dlc1-walkthrough-40.jpg https://www.powerpyx.com/wp-content/uploads/little-nightmares-III-dlc1-walkthrough-41.jpg|5",
+"P|Take the vent to the ladder and look behind the ladder before you climb.|https://www.powerpyx.com/wp-content/uploads/little-nightmares-III-dlc1-walkthrough-44.jpg https://www.powerpyx.com/wp-content/uploads/little-nightmares-III-dlc1-walkthrough-45.jpg|6",
+"P|At the top of the staircase, take the vent past the chair. Middle of that room.|https://www.powerpyx.com/wp-content/uploads/little-nightmares-III-dlc1-walkthrough-46.jpg https://www.powerpyx.com/wp-content/uploads/little-nightmares-III-dlc1-walkthrough-47.jpg|7",
+"P|After the elevator ride, at the counter in the room on the left.|https://www.powerpyx.com/wp-content/uploads/little-nightmares-III-dlc1-walkthrough-70.jpg https://www.powerpyx.com/wp-content/uploads/little-nightmares-III-dlc1-walkthrough-71.jpg|8",
+"P|After defeating the puppetmaster, in the room on the right.|https://www.powerpyx.com/wp-content/uploads/little-nightmares-III-dlc1-walkthrough-93.jpg https://www.powerpyx.com/wp-content/uploads/little-nightmares-III-dlc1-walkthrough-94.jpg|9"
+]],
+["DLC 2: The Shores", [
+"B|Right, up the ladder, through the vent and loose grate, then the low vent on the right. Directly under the ledge where the person sits.|https://www.powerpyx.com/wp-content/uploads/little-nightmares-III-dlc2-walkthrough-4.jpg|0",
+"B|On the beach past the large body, climb the ladder, head right to the stairs and go down. Small grave at the bottom right.|https://www.powerpyx.com/wp-content/uploads/little-nightmares-III-dlc2-walkthrough-11.jpg|1",
+"B|Drag the old suitcase under the left doorway, go down the long corridor and through the upper left door. On the desk.|https://www.powerpyx.com/wp-content/uploads/little-nightmares-III-dlc2-walkthrough-18.jpg|2",
+"B|After the two-lever water puzzle, reach the high platform where the crate dropped, go far right and climb the slats to the beam.|https://www.powerpyx.com/wp-content/uploads/little-nightmares-III-dlc2-walkthrough-38.jpg|3",
+"B|In the bathroom, collect three toilet rolls, throw them in the toilet and flush. Swim up and leave by the top right door.|https://www.powerpyx.com/wp-content/uploads/little-nightmares-III-dlc2-walkthrough-44.jpg|4",
+"B|In the deep pool room with the TV, climb the suitcases, pull the lever, climb them again and squeeze through the gap on the right.|https://www.powerpyx.com/wp-content/uploads/little-nightmares-III-dlc2-walkthrough-48.jpg|5",
+"B|After the rolling carriage ride, walk up the hallway to the far corner.|https://www.powerpyx.com/wp-content/uploads/little-nightmares-III-dlc2-walkthrough-62.jpg|6",
+"B|After the service elevator you see it in the pool. Go far right, pull the drain lever, then drop in and run left.|https://www.powerpyx.com/wp-content/uploads/little-nightmares-III-dlc2-walkthrough-70.jpg|7",
+"B|Flood the lever room, swim through the upper right doorway, then dive into the lower right underwater opening to its end.|https://www.powerpyx.com/wp-content/uploads/little-nightmares-III-dlc2-walkthrough-77.jpg|8",
+"B|Get a can from the vending machine once the creature leaves, throw it through the left window and climb in.|https://www.powerpyx.com/wp-content/uploads/little-nightmares-III-dlc2-walkthrough-83.jpg|9",
+"B|Ride the lighthouse elevator to the top and go left before touching the machinery or mirrors.|https://www.powerpyx.com/wp-content/uploads/little-nightmares-III-dlc2-walkthrough-95.jpg|10"
+]],
+["Chapter 1: Necropolis", [
+"D|In the room past the first ladder, on the ground.|https://www.powerpyx.com/wp-content/uploads/little-nightmares-III-collectibles-1.jpg|0",
+"C|In the same room past the first ladder, upper right.|https://www.powerpyx.com/wp-content/uploads/little-nightmares-III-collectibles-1.jpg|1",
+"C|Just after leaving that first room, perched on a statue.|https://www.powerpyx.com/wp-content/uploads/little-nightmares-III-collectibles-2.jpg|2",
+"C|In the room where you shoot the raven holding the key, upper right (first of three).|https://www.powerpyx.com/wp-content/uploads/little-nightmares-III-collectibles-3.jpg|3",
+"C|Key raven room, upper right (second of three).|https://www.powerpyx.com/wp-content/uploads/little-nightmares-III-collectibles-3.jpg|4",
+"C|Key raven room, upper right (third of three).|https://www.powerpyx.com/wp-content/uploads/little-nightmares-III-collectibles-3.jpg|5",
+"C|Before you drop off the ledge with the umbrella.|https://www.powerpyx.com/wp-content/uploads/little-nightmares-III-collectibles-4.jpg|6",
+"D|After the first hiding spot, go left and break through the wall.|https://www.powerpyx.com/wp-content/uploads/little-nightmares-III-collectibles-5.jpg https://www.powerpyx.com/wp-content/uploads/little-nightmares-III-collectibles-6.jpg|7",
+"D|In the room with the large fan, up the stairs beside it.|https://www.powerpyx.com/wp-content/uploads/little-nightmares-III-collectibles-7.jpg https://www.powerpyx.com/wp-content/uploads/little-nightmares-III-collectibles-8.jpg|8",
+"C|In the statue area after you drop through the hole (1 of 4 there).|https://www.powerpyx.com/wp-content/uploads/little-nightmares-III-collectibles-9.jpg|9",
+"C|In the statue area after you drop through the hole (2 of 4 there).|https://www.powerpyx.com/wp-content/uploads/little-nightmares-III-collectibles-9.jpg|10",
+"C|In the statue area after you drop through the hole (3 of 4 there).|https://www.powerpyx.com/wp-content/uploads/little-nightmares-III-collectibles-9.jpg|11",
+"C|In the statue area after you drop through the hole (4 of 4 there).|https://www.powerpyx.com/wp-content/uploads/little-nightmares-III-collectibles-9.jpg|12",
+"D|In the dark area after you are grabbed, go left through the opening in the wall.|https://www.powerpyx.com/wp-content/uploads/little-nightmares-III-collectibles-10.jpg https://www.powerpyx.com/wp-content/uploads/little-nightmares-III-collectibles-11.jpg|13",
+"C|In the area with the giant baby. Shoot it.|https://www.powerpyx.com/wp-content/uploads/little-nightmares-III-collectibles-12.jpg https://www.powerpyx.com/wp-content/uploads/little-nightmares-III-collectibles-13.jpg|14",
+"D|At the end of the alley, on the left side.|https://www.powerpyx.com/wp-content/uploads/little-nightmares-III-collectibles-14.jpg https://www.powerpyx.com/wp-content/uploads/little-nightmares-III-collectibles-15.jpg|15"
+]],
+["Chapter 2: Candy Factory", [
+"D|After the library ladder, go left first.|https://www.powerpyx.com/wp-content/uploads/little-nightmares-III-collectibles-16.jpg https://www.powerpyx.com/wp-content/uploads/little-nightmares-III-collectibles-17.jpg|0",
+"D|Past the left fuse, first room, back right on the ground.|https://www.powerpyx.com/wp-content/uploads/little-nightmares-III-collectibles-18.jpg https://www.powerpyx.com/wp-content/uploads/little-nightmares-III-collectibles-19.jpg|1",
+"D|Outside after the elevator, go up and through a window.|https://www.powerpyx.com/wp-content/uploads/little-nightmares-III-collectibles-20.jpg https://www.powerpyx.com/wp-content/uploads/little-nightmares-III-collectibles-21.jpg|2",
+"D|In the surveillance room, drop down and go into the room on the left.|https://www.powerpyx.com/wp-content/uploads/little-nightmares-III-collectibles-22.jpg https://www.powerpyx.com/wp-content/uploads/little-nightmares-III-collectibles-23.jpg|3",
+"D|After the granny, at the end of the corridor on a table.|https://www.powerpyx.com/wp-content/uploads/little-nightmares-III-collectibles-24.jpg https://www.powerpyx.com/wp-content/uploads/little-nightmares-III-collectibles-25.jpg|4"
+]],
+["Chapter 3: Carnevale", [
+"D|In the corridor past the broken glass on the right, on the ground.|https://www.powerpyx.com/wp-content/uploads/little-nightmares-III-collectibles-26.jpg https://www.powerpyx.com/wp-content/uploads/little-nightmares-III-collectibles-27.jpg|0",
+"N|At the back of that corridor, through the door on the right, by the oven.|https://www.powerpyx.com/wp-content/uploads/little-nightmares-III-collectibles-28.jpg|1",
+"N|Near the big sculpture, behind the ladder on the left.|https://www.powerpyx.com/wp-content/uploads/little-nightmares-III-collectibles-29.jpg|2",
+"N|After turning on the power, beside the lever on the right.|https://www.powerpyx.com/wp-content/uploads/little-nightmares-III-collectibles-30.jpg|3",
+"D|Climb the boxes by the door and go into the vent.|https://www.powerpyx.com/wp-content/uploads/little-nightmares-III-collectibles-31.jpg https://www.powerpyx.com/wp-content/uploads/little-nightmares-III-collectibles-32.jpg|4",
+"D|On the right side of the shelf area, through an opening in the wall.|https://www.powerpyx.com/wp-content/uploads/little-nightmares-III-collectibles-33.jpg https://www.powerpyx.com/wp-content/uploads/little-nightmares-III-collectibles-34.jpg|5",
+"D|In the dark corridor, go down the stairs into the room on the left.|https://www.powerpyx.com/wp-content/uploads/little-nightmares-III-collectibles-35.jpg https://www.powerpyx.com/wp-content/uploads/little-nightmares-III-collectibles-36.jpg|6",
+"N|After that downstairs doll room, through the opening low on the left wall.|https://www.powerpyx.com/wp-content/uploads/little-nightmares-III-collectibles-42.jpg https://www.powerpyx.com/wp-content/uploads/little-nightmares-III-collectibles-43.jpg|7",
+"N|At the back of the dark corridor, right-hand room with the piano.|https://www.powerpyx.com/wp-content/uploads/little-nightmares-III-collectibles-39.jpg|8",
+"D|Play the piano keys to open the hidden room.|https://www.powerpyx.com/wp-content/uploads/little-nightmares-III-collectibles-40.jpg|9",
+"N|In the room opposite the piano room.|https://www.powerpyx.com/wp-content/uploads/little-nightmares-III-collectibles-41.jpg|10",
+"D|In the oven area, go through the wall opening and across the plank.|https://www.powerpyx.com/wp-content/uploads/little-nightmares-III-collectibles-44.jpg https://www.powerpyx.com/wp-content/uploads/little-nightmares-III-collectibles-45.jpg|11",
+"D|After the vent and the balloons, climb the wooden wall on the left.|https://www.powerpyx.com/wp-content/uploads/little-nightmares-III-collectibles-46.jpg https://www.powerpyx.com/wp-content/uploads/little-nightmares-III-collectibles-48.jpg|12",
+"S|Under the wagon, on the left.|https://www.powerpyx.com/wp-content/uploads/little-nightmares-III-collectibles-49.jpg https://www.powerpyx.com/wp-content/uploads/little-nightmares-III-collectibles-50.jpg|13",
+"S|In the area with the two puppets, back right.|https://www.powerpyx.com/wp-content/uploads/little-nightmares-III-collectibles-51.jpg|14",
+"S|Outside the tent with the big figure in a box, to the left.|https://www.powerpyx.com/wp-content/uploads/little-nightmares-III-collectibles-52.jpg https://www.powerpyx.com/wp-content/uploads/little-nightmares-III-collectibles-53.jpg|15",
+"S|To the right of that tent, in front of a machine.|https://www.powerpyx.com/wp-content/uploads/little-nightmares-III-collectibles-54.jpg|16",
+"D|By the well and pool of dentures, after squeezing through the fence.|https://www.powerpyx.com/wp-content/uploads/little-nightmares-III-collectibles-55.jpg https://www.powerpyx.com/wp-content/uploads/little-nightmares-III-collectibles-56.jpg|17",
+"S|After that doll, past the wall climb, back left side.|https://www.powerpyx.com/wp-content/uploads/little-nightmares-III-collectibles-57.jpg|18",
+"S|Downstairs, under the stairs of the second building.|https://www.powerpyx.com/wp-content/uploads/little-nightmares-III-collectibles-58.jpg|19",
+"S|After the elevator, first door on the right in the dark corridor.|https://www.powerpyx.com/wp-content/uploads/little-nightmares-III-collectibles-59.jpg https://www.powerpyx.com/wp-content/uploads/little-nightmares-III-collectibles-60.jpg|20",
+"S|Past the pool of dentures, far left and upstairs.|https://www.powerpyx.com/wp-content/uploads/little-nightmares-III-collectibles-61.jpg https://www.powerpyx.com/wp-content/uploads/little-nightmares-III-collectibles-62.jpg|21",
+"D|Take the vent down to the ladder and go past the wooden plank.|https://www.powerpyx.com/wp-content/uploads/little-nightmares-III-collectibles-63.jpg https://www.powerpyx.com/wp-content/uploads/little-nightmares-III-collectibles-64.jpg|22",
+"D|Before the wooden boxes, hidden opening at the lower right.|https://www.powerpyx.com/wp-content/uploads/little-nightmares-III-collectibles-65.jpg https://www.powerpyx.com/wp-content/uploads/little-nightmares-III-collectibles-66.jpg|23",
+"S|In the room with a table of bottles, in the middle.|https://www.powerpyx.com/wp-content/uploads/little-nightmares-III-collectibles-67.jpg|24",
+"S|After the elevator ride, on the right side.|https://www.powerpyx.com/wp-content/uploads/little-nightmares-III-collectibles-68.jpg|25"
+]],
+["Chapter 4: The Institute", [
+"G|In front of the building, behind the small staircase.|https://www.powerpyx.com/wp-content/uploads/little-nightmares-III-collectibles-69.jpg|0",
+"D|Through the left door, second room. Get it before pulling the plank.|https://www.powerpyx.com/wp-content/uploads/little-nightmares-III-collectibles-70.jpg https://www.powerpyx.com/wp-content/uploads/little-nightmares-III-collectibles-71.jpg|1",
+"G|In the hallway after the gap, back right corner.|https://www.powerpyx.com/wp-content/uploads/little-nightmares-III-collectibles-72.jpg|2",
+"G|Through the opening on the left, sitting on a bench.|https://www.powerpyx.com/wp-content/uploads/little-nightmares-III-collectibles-73.jpg https://www.powerpyx.com/wp-content/uploads/little-nightmares-III-collectibles-74.jpg|3",
+"D|Only visible while you carry the special doll, in a room on the right.|https://www.powerpyx.com/wp-content/uploads/little-nightmares-III-collectibles-75.jpg https://www.powerpyx.com/wp-content/uploads/little-nightmares-III-collectibles-76.jpg|4",
+"D|In the room you open with a fuse, climb the machine.|https://www.powerpyx.com/wp-content/uploads/little-nightmares-III-collectibles-77.jpg|5",
+"G|Before the stairs, upper left corner of the room.|https://www.powerpyx.com/wp-content/uploads/little-nightmares-III-collectibles-78.jpg|6",
+"D|At the back of the hallway, before the door with the lever.|https://www.powerpyx.com/wp-content/uploads/little-nightmares-III-collectibles-79.jpg|7",
+"G|In the room behind the lever door, on the bench to the right.|https://www.powerpyx.com/wp-content/uploads/little-nightmares-III-collectibles-85.jpg|8",
+"D|After the elevator, take the right opening. Key and doll are in the next room.|https://www.powerpyx.com/wp-content/uploads/little-nightmares-III-collectibles-80.jpg https://www.powerpyx.com/wp-content/uploads/little-nightmares-III-collectibles-81.jpg|9",
+"G|In the room behind the key door, in front of a bed.|https://www.powerpyx.com/wp-content/uploads/little-nightmares-III-collectibles-83.jpg https://www.powerpyx.com/wp-content/uploads/little-nightmares-III-collectibles-84.jpg|10"
+]]
+];
+const names = {P:"Painting", B:"Paper boat", D:"Doll", C:"Crow", N:"Nome", S:"Lady statue", G:"Ghost"};
+const KEY = "littleNightmaresIII-spiral";
+let done = {};
+try { done = JSON.parse(localStorage.getItem(KEY)) || {}; }
+catch (e) { warn("This browser is blocking saving. Use Back up to keep progress."); }
+
+function warn(t){ document.getElementById("warn").textContent = t; }
+function store(){
+  try { localStorage.setItem(KEY, JSON.stringify(done)); }
+  catch (e) { warn("Progress could not be saved. Use Back up to keep it."); }
+}
+
+const list = document.getElementById("list");
+let picking = null;
+const PKEY = KEY + "-photos";
+let photos = {};
+try { photos = JSON.parse(localStorage.getItem(PKEY)) || {}; } catch (e) {}
+const picker = document.createElement("input");
+picker.type = "file"; picker.accept = "image/*";
+function showPhotos(){
+  document.querySelectorAll("[data-photo]").forEach(t => {
+    const src = photos[t.dataset.photo];
+    t.hidden = !src; if (src) t.src = src;
+  });
+}
+function storePhotos(){
+  try { localStorage.setItem(PKEY, JSON.stringify(photos)); }
+  catch (e) { warn("Picture storage is full or blocked. Use Back up to keep your pictures."); }
+}
+picker.onchange = () => {
+  const f = picker.files[0];
+  if (!f) return;
+  const url = URL.createObjectURL(f), im = new Image();
+  im.onload = () => {
+    const cv = document.createElement("canvas");
+    const s = Math.min(1, 640 / im.width);
+    cv.width = im.width * s; cv.height = im.height * s;
+    cv.getContext("2d").drawImage(im, 0, 0, cv.width, cv.height);
+    photos[picking] = cv.toDataURL("image/jpeg", 0.7);
+    URL.revokeObjectURL(url); storePhotos(); showPhotos(); picker.value = "";
+  };
+  im.onerror = () => warn("That picture could not be read.");
+  im.src = url;
+};
+const num = {P:0, B:0, D:0, C:0, N:0, S:0, G:0};
+chapters.forEach(([title, items, key], c) => {
+  // main chapters keep their old save slots even though the DLC now sits above them
+  const ck = String(c);
+  const sec = document.createElement("section");
+  sec.innerHTML = "<h2>" + title + "<small></small></h2>";
+  items.forEach((line, i) => {
+    const [type, text, img, slot] = line.split("|");
+    const card = document.createElement("div");
+    card.className = "card";
+    const label = document.createElement("label");
+    label.innerHTML = '<input type="checkbox" data-id="' + ck + "-" + slot + '" data-type="' + type + '"><span><b>' +
+      names[type] + " " + (++num[type]) + ":</b> " + text + "</span>";
+    card.appendChild(label);
+    const id = ck + "-" + slot;
+    const tools = document.createElement("div");
+    tools.className = "tools";
+    if (img) tools.innerHTML = img.split(" ").map((u, k, all) =>
+      '<a target="_blank" rel="noreferrer" href="' + u + '">See guide screenshot' + (all.length > 1 ? " " + (k + 1) : "") + " ↗</a>").join("");
+    const add = document.createElement("button");
+    add.textContent = "Add my picture";
+    add.onclick = () => { picking = id; picker.click(); };
+    const thumb = document.createElement("img");
+    thumb.dataset.photo = id; thumb.alt = "My screenshot of this spot"; thumb.hidden = true;
+    thumb.onclick = () => thumb.classList.toggle("big");
+    tools.appendChild(add);
+    card.append(tools, thumb);
+    sec.appendChild(card);
+  });
+  list.appendChild(sec);
+});
+const boxes = [...document.querySelectorAll("[data-id]")];
+
+function refresh(){
+  boxes.forEach(b => {
+    b.checked = !!done[b.dataset.id];
+    b.parentElement.classList.toggle("done", b.checked);
+  });
+  const count = t => {
+    const all = boxes.filter(b => b.dataset.type === t);
+    return all.filter(b => b.checked).length + "/" + all.length;
+  };
+  const n = boxes.filter(b => b.checked).length;
+  const bar = document.getElementById("bar");
+  bar.max = boxes.length; bar.value = n;
+  document.getElementById("total").textContent =
+    n + "/" + boxes.length + " found  •  " + Object.keys(names).map(t => names[t] + "s " + count(t)).join("  •  ");
+  document.querySelectorAll("section").forEach(s => {
+    const all = s.querySelectorAll("input");
+    s.querySelector("small").textContent = s.querySelectorAll("input:checked").length + "/" + all.length;
+  });
+}
+list.addEventListener("change", e => {
+  done[e.target.dataset.id] = e.target.checked;
+  store(); refresh();
+});
+document.getElementById("hide").onclick = e => {
+  e.target.textContent = document.body.classList.toggle("hide") ? "Show completed" : "Hide completed";
+};
+document.getElementById("reset").onclick = () => {
+  if (confirm("Uncheck everything?")) { done = {}; store(); refresh(); }
+};
+document.getElementById("save").onclick = () => {
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([JSON.stringify({done, photos})], {type:"application/json"}));
+  a.download = "little-nightmares-3-progress.json";
+  a.click();
+};
+const file = document.getElementById("file");
+document.getElementById("load").onclick = () => file.click();
+file.onchange = async () => {
+  try {
+    const saved = JSON.parse(await file.files[0].text());
+    done = saved.done || {}; photos = saved.photos || {};
+    store(); storePhotos(); refresh(); showPhotos();
+  }
+  catch (e) { warn("That file could not be read."); }
+  file.value = "";
+};
+refresh();
+showPhotos();
+
+// wind-up music box chime
+let audio = null, muted = false;
+function snuff(){
+  if (muted) return;
+  try {
+    audio = audio || new (window.AudioContext || window.webkitAudioContext)();
+    audio.resume();
+    [1319, 1047, 1568, 1245].forEach((freq, i) => {
+      const at = audio.currentTime + i * 0.14;
+      [[1, 0.16], [3.01, 0.04]].forEach(([mult, level]) => {
+        const osc = audio.createOscillator(), vol = audio.createGain();
+        osc.frequency.value = freq * mult;
+        vol.gain.setValueAtTime(level, at);
+        vol.gain.exponentialRampToValueAtTime(0.001, at + 0.7);
+        osc.connect(vol).connect(audio.destination);
+        osc.start(at); osc.stop(at + 0.75);
+      });
+    });
+  } catch (e) {}
+}
+list.addEventListener("change", e => { if (e.target.checked) snuff(); });
+document.getElementById("sound").onclick = e => {
+  muted = !muted;
+  e.target.textContent = "Sound: " + (muted ? "off" : "on");
+};
+
+const glow = document.getElementById("glow");
+function follow(e){
+  glow.style.setProperty("--x", e.clientX + "px");
+  glow.style.setProperty("--y", e.clientY + "px");
+}
+addEventListener("pointermove", follow);
+addEventListener("pointerdown", follow);
+document.getElementById("lamp").onclick = e => {
+  glow.hidden = !glow.hidden;
+  e.target.textContent = "Lamp: " + (glow.hidden ? "off" : "on");
+};
+</script>
+</body>
+</html>
