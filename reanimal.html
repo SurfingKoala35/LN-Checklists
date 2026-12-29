@@ -1,0 +1,461 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Reanimal Collectibles</title>
+<style>
+body{margin:0;background:#15181c;color:#e8e6e1;font:16px/1.45 system-ui,sans-serif}
+main{max-width:720px;margin:auto;padding:16px}
+h1{margin:8px 0;color:#f2c230}
+h2{margin:28px 0 4px;border-bottom:1px solid #444;display:flex;justify-content:space-between}
+h2 small,.count{font-size:14px;color:#aaa;font-weight:normal}
+label{display:flex;gap:12px;padding:10px;margin:6px 0;background:#20252b;border-radius:8px;cursor:pointer}
+input[type=checkbox]{width:20px;height:20px;flex:none;accent-color:#f2c230}
+.card{background:#20252b;border-radius:8px;margin:8px 0;padding-bottom:6px}
+.tools{display:flex;gap:12px;align-items:center;flex-wrap:wrap;padding:0 10px 0 42px;font-size:14px}
+.tools a{color:#8ec5ff}
+.card img{display:block;width:180px;margin:6px 10px 4px 42px;border-radius:6px;cursor:zoom-in}
+.card img[hidden]{display:none}
+.card img.big{width:calc(100% - 52px)}
+.hide .card:has(label.done){display:none}
+label.done{opacity:.45} label.done span{text-decoration:line-through}
+b{color:#f2c230}
+progress{width:100%;height:14px;accent-color:#f2c230}
+button{background:#2c333b;color:#eee;border:1px solid #555;border-radius:6px;padding:8px 12px;margin:4px 4px 4px 0;cursor:pointer}
+#warn{color:#ff9a8a}
+
+/* dark, lantern-lit theme */
+html{background:#05070a}
+body{background:transparent;color:#b9b6ad;font-family:"Palatino Linotype",Palatino,"Book Antiqua",Georgia,serif}
+body::before{content:"";position:fixed;inset:0;z-index:-1;background:radial-gradient(ellipse at 50% 0,#1b2a30 0,#0a1014 45%,#030405 100%)}
+body::after{content:"";position:fixed;inset:0;pointer-events:none;box-shadow:inset 0 0 90px 15px #000;animation:flicker 7s infinite}
+@keyframes flicker{0%,100%,48%,52%{opacity:.85}50%{opacity:1}76%{opacity:.75}}
+@media (prefers-reduced-motion:reduce){body::after{animation:none}}
+h1{text-align:center;text-transform:uppercase;letter-spacing:.18em;font-weight:normal;color:#d9b44a;text-shadow:0 0 24px #d9a52a66}
+main>p{text-align:center;font-style:italic;color:#8d948f}
+h2{font-weight:normal;letter-spacing:.08em;color:#c9c3b0;border-bottom:1px solid #3a3322}
+.card{background:#0d1216e6;border:1px solid #1f282d;border-left:3px solid #5c4a1c;border-radius:3px;box-shadow:0 4px 14px #000a}
+.card:hover{border-left-color:#e0b63e;box-shadow:0 0 18px #d9a52a26}
+label{background:transparent;margin:0}
+b{color:#d9b44a;font-weight:normal;letter-spacing:.04em}
+input[type=checkbox],progress{accent-color:#c79a2b}
+progress{appearance:none;-webkit-appearance:none;height:8px;border:0;background:#141b1f}
+progress::-webkit-progress-bar{background:#141b1f}
+progress::-webkit-progress-value{background:#d9a52a;box-shadow:0 0 10px #d9a52a}
+progress::-moz-progress-bar{background:#d9a52a}
+button{font-family:inherit;background:#0f161a;color:#c9c3b0;border:1px solid #3a3322;border-radius:2px}
+button:hover{border-color:#d9b44a;color:#f0d689}
+.tools a{color:#7fa8ad}
+#glow{position:fixed;inset:0;pointer-events:none;z-index:5;--x:50%;--y:35%;
+background:radial-gradient(circle at var(--x) var(--y),#ffb84a2e 0,#ff9a2a14 90px,transparent 170px,#0007 340px);animation:flicker 4s infinite}
+@media (prefers-reduced-motion:reduce){#glow{animation:none}}
+/* drowned coast theme */
+html{background:#040a0a}
+body{color:#b4c0bb;font-family:Cambria,Georgia,"Times New Roman",serif}
+body::before{background:repeating-linear-gradient(178deg,#ffffff04 0 3px,transparent 3px 26px),radial-gradient(ellipse at 50% 0,#1f3b38 0,#0c1b1b 48%,#030707 100%)}
+h1{color:#d9785a;text-shadow:0 0 22px #b8442a66;letter-spacing:.4em;animation:none}
+h2{color:#cfdcd5;border-color:#2b4a45}
+.card{background:#0a1615e6;border-color:#1b302d;border-left-color:#7a3b2b}
+.card:hover{border-left-color:#ee9472;box-shadow:0 0 18px #d9785a2b}
+b{color:#e58c6c}
+input[type=checkbox],progress{accent-color:#c4593a}
+progress,progress::-webkit-progress-bar{background:#10201f}
+progress::-webkit-progress-value{background:#c4593a;box-shadow:0 0 10px #c4593a}
+progress::-moz-progress-bar{background:#c4593a}
+button{background:#0b1716;color:#cfdcd5;border-color:#2b4a45}
+button:hover{border-color:#ee9472;color:#ffd9cb}
+.tools a{color:#86c5bb}
+#glow{background:radial-gradient(circle at var(--x) var(--y),#ffd09a2b 0,#ff9a5a14 80px,transparent 160px,#0008 330px);animation:flicker 5s infinite}
+.hint{margin:14px 0 4px;font-size:14px;opacity:.75}
+.kind-filter{display:inline-flex;align-items:center;gap:6px}
+.kind-filter[aria-pressed="false"]{opacity:.4;text-decoration:line-through;border-style:dashed}
+.kind{width:32px;height:32px;flex:none;shape-rendering:crispEdges}
+h2{flex-wrap:wrap;align-items:center;gap:8px}
+h2 small{margin-left:auto}
+.collapse{display:flex;align-items:center;gap:6px;margin:0;padding:8px 0 8px 8px;background:none;font-size:14px;letter-spacing:0;text-transform:none}
+section.shut .card{display:none}
+.card.ach{border-left-color:#66c0f4}
+.card.ach b{color:#8fd0f8}
+</style>
+</head>
+<body>
+<div id="glow"></div>
+<main>
+<h1>Reanimal</h1>
+<p>63 collectibles in play order, plus 31 Steam achievements (base game only). Coffins and hidden statues must each be completed in a single playthrough, without chapter select.</p>
+<progress id="bar" value="0"></progress>
+<p class="count" id="total"></p>
+<button id="hide">Hide completed</button>
+<button id="reset">Reset for new run</button>
+<button id="lamp">Lamp: on</button>
+<button id="sound">Sound: on</button>
+<button id="save">Back up</button>
+<button id="load">Restore</button>
+<input type="file" id="file" accept=".json" hidden>
+<p id="warn"></p>
+<div id="list"></div>
+</main>
+<script>
+// M = mask, P = poster, S = hidden statue, K = coffin, R = rest spot, X = critter
+const chapters = [
+[
+"Chapter 1: Dead in the Water",
+[
+"M|After the first ladders and wall climb, go up the main stairs, left through the hidden door to the cliff and squeeze through the hole in the wall. In a box.|https://www.powerpyx.com/wp-content/uploads/reanimal-collectible-1.jpg|0",
+"R|In the control room beside the large rotor, the chair by the computer.|https://www.powerpyx.com/wp-content/uploads/reanimal-collectible-2.jpg|1",
+"M|After the lever puzzle, open the nearest locker in the locker room, opposite the entry door. Under the sink in the hidden room.|https://www.powerpyx.com/wp-content/uploads/reanimal-collectible-3.jpg https://www.powerpyx.com/wp-content/uploads/reanimal-collectible-3-2.jpg|2",
+"R|Outside near the cliff, sit on the free chair. Coffins and hidden statues must all be done in one playthrough from here on.|https://www.powerpyx.com/wp-content/uploads/reanimal-collectible-4-6.jpg|3",
+"P|On the wall behind those chairs.|https://www.powerpyx.com/wp-content/uploads/reanimal-collectible-4-6.jpg|4",
+"P|In the courtyard, left of the upper right door with the light, where the man goes in.|https://www.powerpyx.com/wp-content/uploads/reanimal-collectible-7.jpg|5",
+"M|Use the plunger on the lit toilet for a key, open the second door right of the minecart. Under a table in the ammo room.|https://www.powerpyx.com/wp-content/uploads/reanimal-collectible-8.jpg|6",
+"R|Through the door left of the minecart, jump the gap.|https://www.powerpyx.com/wp-content/uploads/reanimal-collectible-9.jpg|7",
+"K|After riding the repaired minecart across, follow the tracks right. Inside a wagon by the two wrecks.|https://www.powerpyx.com/wp-content/uploads/reanimal-collectible-10-1.jpg https://www.powerpyx.com/wp-content/uploads/reanimal-collectible-10-2.jpg|8",
+"S|Go back to the end of the tunnel, squeeze through the crack in the left wall and light the candle.|https://www.powerpyx.com/wp-content/uploads/reanimal-collectible-11.jpg https://www.powerpyx.com/wp-content/uploads/reanimal-collectible-11-2.jpg|9",
+"P|After the truck chase and cliff drop, go to the far left. On the empty camping trailer.|https://www.powerpyx.com/wp-content/uploads/reanimal-collectible-12.jpg|10"
+]
+],
+[
+"Chapter 2: The Cleaning House",
+[
+"M|In the mannequin room, behind the counter, through the hole in the wall.|https://www.powerpyx.com/wp-content/uploads/reanimal-collectible-13-1.jpg https://www.powerpyx.com/wp-content/uploads/reanimal-collectible-13-2.jpg|0",
+"P|Bottom right of the cinema, jump onto the shelf. Put the bolt cutter down first.|https://www.powerpyx.com/wp-content/uploads/reanimal-collectible-14.jpg|1",
+"R|In the playground, the middle couch.|https://www.powerpyx.com/wp-content/uploads/reanimal-collectible-16.jpg|2",
+"P|Right of the couch, on the fence behind the slide.|https://www.powerpyx.com/wp-content/uploads/reanimal-collectible-17.jpg|3",
+"R|In the prison cell corridor, left side, beside the crowbar cell.|https://www.powerpyx.com/wp-content/uploads/reanimal-collectible-18.jpg|4",
+"R|Back in the cinema, past the door you open with the crowbar.|https://www.powerpyx.com/wp-content/uploads/reanimal-collectible-19.jpg|5",
+"X|Follow the critter to the bottom right door with wooden barriers, then hit it under the orange cone.|https://www.powerpyx.com/wp-content/uploads/reanimal-collectible-20-1.jpg|6",
+"M|Dropped by the critter.|https://www.powerpyx.com/wp-content/uploads/reanimal-collectible-20-2.jpg|7"
+]
+],
+[
+"Chapter 3: After the Flood",
+[
+"P|In the flooded town, on the left wall just after leaving the boat.|https://www.powerpyx.com/wp-content/uploads/reanimal-collectible-21.jpg|0",
+"K|On the path to the right in the flooded city, blow up the two mines, enter the hole in the building and go downstairs.|https://www.powerpyx.com/wp-content/uploads/reanimal-collectible-22-1.jpg https://www.powerpyx.com/wp-content/uploads/reanimal-collectible-22-2.jpg|1",
+"K|Drive round the right side of the cannon, then through the alcove behind it.|https://www.powerpyx.com/wp-content/uploads/reanimal-collectible-23-1.jpg https://www.powerpyx.com/wp-content/uploads/reanimal-collectible-23-2.jpg|2",
+"X|At the far right of the beach, climb the ladder to the flower field and hit the scarecrow.|https://www.powerpyx.com/wp-content/uploads/reanimal-collectible-24.jpg|3",
+"M|Dropped by the critter.|https://www.powerpyx.com/wp-content/uploads/reanimal-collectible-24.jpg|4",
+"S|In the pig barn, take the right-hand path and light the candle.|https://www.powerpyx.com/wp-content/uploads/reanimal-collectible-25.jpg|5",
+"P|At the cabin with the tractor, behind the tractor.|https://www.powerpyx.com/wp-content/uploads/reanimal-collectible-26.jpg|6",
+"P|At the bus station, second pylon to the right. Take it before sitting on the bench.|https://www.powerpyx.com/wp-content/uploads/reanimal-collectible-27.jpg|7",
+"R|The bus station bench.|https://www.powerpyx.com/wp-content/uploads/reanimal-collectible-28.jpg|8"
+]
+],
+[
+"Chapter 4: No Shelter",
+[
+"P|Far left of the yard, on a pylon.|https://www.powerpyx.com/wp-content/uploads/reanimal-collectible-29.jpg|0",
+"R|In the clock tower statue room, the couch in the upper right.|https://www.powerpyx.com/wp-content/uploads/reanimal-collectible-31.jpg|1",
+"P|Same room, through the hole on the far right into a secret room. Bottom right.|https://www.powerpyx.com/wp-content/uploads/reanimal-collectible-32-1.jpg https://www.powerpyx.com/wp-content/uploads/reanimal-collectible-32-2.jpg|2",
+"X|Return to the room with the petrified kids.|https://www.powerpyx.com/wp-content/uploads/reanimal-collectible-33.jpg|3",
+"M|Dropped by the critter.|https://www.powerpyx.com/wp-content/uploads/reanimal-collectible-33.jpg|4",
+"S|At the end of the corridor, through the gap in the back wall. Light the candle.|https://www.powerpyx.com/wp-content/uploads/reanimal-collectible-35.jpg|5",
+"M|During the King fight, go through the vent in the left corridor and get him as he walks behind the throne.|https://www.powerpyx.com/wp-content/uploads/reanimal-collectible-36-1.jpg https://www.powerpyx.com/wp-content/uploads/reanimal-collectible-36-2.jpg|6",
+"R|In the theatre stage room, through the bottom left door, on the couch.|https://www.powerpyx.com/wp-content/uploads/reanimal-collectible-37.jpg|7",
+"P|Pull the corridor lever, go into the left room and deal with the two kids. On the wall.|https://www.powerpyx.com/wp-content/uploads/reanimal-collectible-38.jpg|8",
+"M|After the enemy waves, follow the corridor with the broken floor to a gap at the bottom edge. Beside a plant.|https://www.powerpyx.com/wp-content/uploads/reanimal-collectible-39.jpg|9",
+"K|In the room with the rope hole, through the bottom left door. Get it before ending the chapter.|https://www.powerpyx.com/wp-content/uploads/reanimal-collectible-40-1.jpg https://www.powerpyx.com/wp-content/uploads/reanimal-collectible-40-2.jpg|10"
+]
+],
+[
+"Chapter 5: Down in a Hole",
+[
+"P|After the spider chase, pry open the wardrobe and squeeze through the hidden gap.|https://www.powerpyx.com/wp-content/uploads/reanimal-collectible-42.jpg https://www.powerpyx.com/wp-content/uploads/reanimal-collectible-43.jpg|0",
+"R|The room before, on the middle chair or left couch.|https://www.powerpyx.com/wp-content/uploads/reanimal-collectible-44.jpg|1",
+"P|Upstairs from the piano, through the left door onto the balcony.|https://www.powerpyx.com/wp-content/uploads/reanimal-collectible-46.jpg|2"
+]
+],
+[
+"Chapter 6: Nobody Left Behind",
+[
+"P|In the bunker lab, to the left of the console once the code is entered.|https://www.powerpyx.com/wp-content/uploads/reanimal-collectible-48.jpg|0",
+"X|Read the crate code through the binoculars, enter it, then squeeze through the gap on the left to the beach.|https://www.powerpyx.com/wp-content/uploads/reanimal-collectible-49.jpg https://www.powerpyx.com/wp-content/uploads/reanimal-collectible-49-2.jpg|1",
+"M|Dropped by the critter.|https://www.powerpyx.com/wp-content/uploads/reanimal-collectible-49-3.jpg|2",
+"M|Shoot the sea monster with the cannon, then drive to the small beach on the far right. In the middle of the sand.|https://www.powerpyx.com/wp-content/uploads/reanimal-collectible-51-1.jpg https://www.powerpyx.com/wp-content/uploads/reanimal-collectible-51-2.jpg|3",
+"P|At the shipwreck, climb the anchor chain. On a buoy.|https://www.powerpyx.com/wp-content/uploads/reanimal-collectible-52.jpg|4",
+"M|The first diving helmet in front of the whale.|https://www.powerpyx.com/wp-content/uploads/reanimal-collectible-53.jpg|5",
+"M|The second diving helmet in front of the whale.|https://www.powerpyx.com/wp-content/uploads/reanimal-collectible-53.jpg|6",
+"S|Before the tunnel, turn right between the cliffs and get out on the beach. Light the candle.|https://www.powerpyx.com/wp-content/uploads/reanimal-collectible-54-1.jpg https://www.powerpyx.com/wp-content/uploads/reanimal-collectible-54-2.jpg|7"
+]
+],
+[
+"Chapter 7: The Spoils",
+[
+"P|On the left wall, before the trenches.|https://www.powerpyx.com/wp-content/uploads/reanimal-collectible-55.jpg|0",
+"M|Interact with the door in the right wall and crouch under it.|https://www.powerpyx.com/wp-content/uploads/reanimal-collectible-56-1.jpg https://www.powerpyx.com/wp-content/uploads/reanimal-collectible-56-2.jpg|1",
+"M|In the trenches, after the third soldier, through the wall on the right. Among the artillery shells.|https://www.powerpyx.com/wp-content/uploads/reanimal-collectible-57-1.jpg https://www.powerpyx.com/wp-content/uploads/reanimal-collectible-57-2.jpg|2",
+"S|Past the grenade, through the left opening to the shrine. Light the candle.|https://www.powerpyx.com/wp-content/uploads/reanimal-collectible-58-1.jpg|3",
+"M|The Sheep Mask, in front of that statue. It only appears if you have lit all five hidden statues in this playthrough.|https://www.powerpyx.com/wp-content/uploads/reanimal-collectible-58-2.jpg|4",
+"P|At the bottom of the ladder room, towards the camera.|https://www.powerpyx.com/wp-content/uploads/reanimal-collectible-59.jpg|5",
+"M|In the operating room, far right, crouch under the table into the hidden room.|https://www.powerpyx.com/wp-content/uploads/reanimal-collectible-60-1.jpg https://www.powerpyx.com/wp-content/uploads/reanimal-collectible-60-2.jpg|6",
+"K|Use the bolt cutters, go through the blown wall behind the wheelchair and turn the wheel to lower the ladder.|https://www.powerpyx.com/wp-content/uploads/reanimal-collectible-61-1.jpg https://www.powerpyx.com/wp-content/uploads/reanimal-collectible-61-2.jpg|7"
+]
+],
+[
+"Chapter 8: The Watcher",
+[
+"P|From the room left of the sniper, go upstairs and into the next room on the left.|https://www.powerpyx.com/wp-content/uploads/reanimal-collectible-62.jpg|0",
+"P|Go far right past the climbable wall, then behind the wall further right.|https://www.powerpyx.com/wp-content/uploads/reanimal-collectible-63.jpg|1",
+"X|Shoot the third dummy for a key, go into the alley and use the oven.|https://www.powerpyx.com/wp-content/uploads/reanimal-collectible-64.jpg|2",
+"M|Dropped by the critter.|https://www.powerpyx.com/wp-content/uploads/reanimal-collectible-64.jpg|3",
+"P|Past the sheep, inside the building. Open the left elevator door.|https://www.powerpyx.com/wp-content/uploads/reanimal-collectible-65.jpg|4"
+]
+],
+[
+"Chapter 9: All-Consuming Past",
+[]
+]
+];
+const names = {"M": "Mask", "P": "Poster", "S": "Hidden statue", "K": "Coffin", "R": "Rest spot", "X": "Critter"};
+const KEY = "reanimal-checklist";
+let done = {};
+try { done = JSON.parse(localStorage.getItem(KEY)) || {}; }
+catch (e) { warn("This browser is blocking saving. Use Back up to keep progress."); }
+
+function warn(t){ document.getElementById("warn").textContent = t; }
+function store(){
+  try { localStorage.setItem(KEY, JSON.stringify(done)); }
+  catch (e) { warn("Progress could not be saved. Use Back up to keep it."); }
+}
+
+const list = document.getElementById("list");
+let picking = null;
+const PKEY = KEY + "-photos";
+let photos = {};
+try { photos = JSON.parse(localStorage.getItem(PKEY)) || {}; } catch (e) {}
+const picker = document.createElement("input");
+picker.type = "file"; picker.accept = "image/*";
+function showPhotos(){
+  document.querySelectorAll("[data-photo]").forEach(t => {
+    const src = photos[t.dataset.photo];
+    t.hidden = !src; if (src) t.src = src;
+  });
+}
+function storePhotos(){
+  try { localStorage.setItem(PKEY, JSON.stringify(photos)); }
+  catch (e) { warn("Picture storage is full or blocked. Use Back up to keep your pictures."); }
+}
+picker.onchange = () => {
+  const f = picker.files[0];
+  if (!f) return;
+  const url = URL.createObjectURL(f), im = new Image();
+  im.onload = () => {
+    const cv = document.createElement("canvas");
+    const s = Math.min(1, 640 / im.width);
+    cv.width = im.width * s; cv.height = im.height * s;
+    cv.getContext("2d").drawImage(im, 0, 0, cv.width, cv.height);
+    photos[picking] = cv.toDataURL("image/jpeg", 0.7);
+    URL.revokeObjectURL(url); storePhotos(); showPhotos(); picker.value = "";
+  };
+  im.onerror = () => warn("That picture could not be read.");
+  im.src = url;
+};
+chapters.push(["Level completion achievements", []], ["Collection, challenge and other achievements", []]);
+const num = {M:0, P:0, S:0, K:0, R:0, X:0};
+chapters.forEach(([title, items, key], c) => {
+  // main chapters keep their old save slots even though the DLC now sits above them
+  const ck = String(c);
+  const sec = document.createElement("section");
+  sec.innerHTML = "<h2>" + title + "<small></small></h2>";
+  items.forEach((line, i) => {
+    const [type, text, img, slot] = line.split("|");
+    const card = document.createElement("div");
+    card.className = "card";
+    const label = document.createElement("label");
+    label.innerHTML = '<input type="checkbox" data-id="' + ck + "-" + slot + '" data-type="' + type + '"><span><b>' +
+      names[type] + " " + (++num[type]) + ":</b> " + text + "</span>";
+    card.appendChild(label);
+    const id = ck + "-" + slot;
+    const tools = document.createElement("div");
+    tools.className = "tools";
+    if (img) tools.innerHTML = img.split(" ").map((u, k, all) =>
+      '<a target="_blank" rel="noreferrer" href="' + u + '">See guide screenshot' + (all.length > 1 ? " " + (k + 1) : "") + " ↗</a>").join("");
+    const add = document.createElement("button");
+    add.textContent = "Add my picture";
+    add.onclick = () => { picking = id; picker.click(); };
+    const thumb = document.createElement("img");
+    thumb.dataset.photo = id; thumb.alt = "My screenshot of this spot"; thumb.hidden = true;
+    thumb.onclick = () => thumb.classList.toggle("big");
+    tools.appendChild(add);
+    card.append(tools, thumb);
+    sec.appendChild(card);
+  });
+  list.appendChild(sec);
+});
+// Steam achievements: added as their own cards, so collectible save slots never shift
+const ACH = {"run": [[0, 3, "Dark Tourism", "At the chairs near the cliff, kick the sightseer's chair over the edge. Do this before sitting down."], [1, 1, "Rock 'n Pop", "In the cinema entrance hall, take the rock by the door and throw it at the popcorn machine on the left. Do this before cutting the chain."], [3, 1, "Scared to Dust", "In the first clock tower room, break all 13 petrified kids."], [3, 5, "Survival Instinct", "Stand back and let an enemy grab and kill your friend. Do not attack. The King fight is another chance."], [3, 6, "Long Live The King", "Get the crown from the leader of the Spider Kids before you finish the fight."], [4, 0, "Creature Comforts", "After the plank crossing, follow the pig that runs past to the left and comfort it."], [4, 2, "Lullabye", "At the small piano, interact three times."], [4, 3, "Shot Through the Heart", "In the Mother spider fight, throw spears back and kill 10 Spider Kids. Do not hit the spider until it pops."], [5, 0, "Secret Bunker", "Power the generator, enter 2-3-3-2 on the console and pull the right lever."], [5, 3, "Non-Cannonical", "Take a shell from the glowing crate on the central island, load the cannon and fire at the bunker."], [7, 2, "Friends Like These", "At the shooting range, shoot your companion instead of the dummy."], [7, 5, "Just Making Sure", "After the sniper falls, go into the rubble on the right below the clock tower and kick his body."], [8, 0, "Destruction Derby", "In the tank, flatten 24 car wrecks. Some are off your path, so look around."]], "end": [[["Home From Home", "Reach the small forest town (Chapter 1)."], ["Save Our Skins", "Escape Sniffer (Chapter 2)."], ["Tarred and Feathered", "Save your friend from the birds (Chapter 3)."], ["It's a Trap!", "Reach Sand City (end of Chapter 4)."], ["Happy Days", "Reunite with your friends (Chapter 5)."], ["Into the Abyss", "Find your way into the breach."], ["All is Well", "Finish the main story."]], [["Critter Kill Hit", "Kill all 5 critters."], ["Take a Load Off", "Rest your legs at all 10 spots."], ["Prayer for the Dying", "All 5 hidden statues in one playthrough."], ["A Proper Gander", "Tear down all 20 posters."], ["Beneath the Mask", "Find all 18 masks."], ["Hidden among the pines", "All 19 secrets in Chapters 1 to 3."], ["Hidden among rats", "All 17 secrets in Chapters 4 to 6."], ["Hidden in rubble", "All 11 secrets in Chapters 7 to 9."], ["Friends Reunited", "All 5 coffins in one playthrough, then see the secret ending. Chapter select does not count."], ["Lost at Sea", "Drive the boat 10,000 m in total (Chapters 1, 3 and 6). It updates when you park on a beach."], ["Naval Blazing", "Destroy 20 sea mines in one playthrough with the harpoon (Chapters 3 and 6). There are 24."]]]};
+function achCard(title, how){
+  const id = "ach-" + title.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+  const card = document.createElement("div");
+  card.className = "card ach";
+  card.innerHTML = '<label><input type="checkbox" data-id="' + id + '" data-type="A"><span><b></b> </span></label>';
+  card.querySelector("b").textContent = title + ":";
+  card.querySelector("span").append(how);
+  return card;
+}
+names.A = "Steam achievement";
+const secs = list.querySelectorAll("section");
+const before = [...secs].map(s => [...s.querySelectorAll(".card")]);
+ACH.run.forEach(([s, pos, title, how]) => secs[s].insertBefore(achCard(title, how), before[s][pos] || null));
+ACH.end.forEach((group, i) => group.forEach(([title, how]) => secs[secs.length - 2 + i].appendChild(achCard(title, how))));
+const boxes = [...document.querySelectorAll("[data-id]")];
+
+function refresh(){
+  boxes.forEach(b => {
+    b.checked = !!done[b.dataset.id];
+    b.parentElement.classList.toggle("done", b.checked);
+  });
+  const count = t => {
+    const all = boxes.filter(b => b.dataset.type === t);
+    return all.filter(b => b.checked).length + "/" + all.length;
+  };
+  const items = boxes.filter(b => b.dataset.type !== "A");
+  const n = items.filter(b => b.checked).length;
+  const bar = document.getElementById("bar");
+  bar.max = items.length; bar.value = n;
+  document.getElementById("total").textContent =
+    n + "/" + items.length + " found  •  " + Object.keys(names).map(t => plural(t) + " " + count(t)).join("  •  ");
+  document.querySelectorAll("section").forEach(s => {
+    const all = s.querySelectorAll("input[data-id]");
+    s.querySelector("small").textContent = s.querySelectorAll("input[data-id]:checked").length + "/" + all.length;
+  });
+}
+list.addEventListener("change", e => {
+  done[e.target.dataset.id] = e.target.checked;
+  store(); refresh();
+});
+document.getElementById("hide").onclick = e => {
+  e.target.textContent = document.body.classList.toggle("hide") ? "Show completed" : "Hide completed";
+};
+document.getElementById("reset").onclick = () => {
+  if (confirm("Uncheck everything?")) { done = {}; store(); refresh(); }
+};
+document.getElementById("save").onclick = () => {
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([JSON.stringify({done, photos})], {type:"application/json"}));
+  a.download = "reanimal-progress.json";
+  a.click();
+};
+const file = document.getElementById("file");
+document.getElementById("load").onclick = () => file.click();
+file.onchange = async () => {
+  try {
+    const saved = JSON.parse(await file.files[0].text());
+    done = saved.done || {}; photos = saved.photos || {};
+    store(); storePhotos(); refresh(); showPhotos();
+  }
+  catch (e) { warn("That file could not be read."); }
+  file.value = "";
+};
+refresh();
+showPhotos();
+
+// low buoy bell
+let audio = null, muted = false;
+function snuff(){
+  if (muted) return;
+  try {
+    audio = audio || new (window.AudioContext || window.webkitAudioContext)();
+    audio.resume();
+    const at = audio.currentTime;
+    [[196, 0.22, 2.2], [392, 0.1, 1.6], [541, 0.07, 1.1], [813, 0.04, 0.7]].forEach(([freq, level, len]) => {
+      const osc = audio.createOscillator(), vol = audio.createGain();
+      osc.frequency.value = freq;
+      vol.gain.setValueAtTime(0.001, at);
+      vol.gain.exponentialRampToValueAtTime(level, at + 0.01);
+      vol.gain.exponentialRampToValueAtTime(0.001, at + len);
+      osc.connect(vol).connect(audio.destination);
+      osc.start(at); osc.stop(at + len + 0.05);
+    });
+  } catch (e) {}
+}
+list.addEventListener("change", e => { if (e.target.checked) snuff(); });
+document.getElementById("sound").onclick = e => {
+  muted = !muted;
+  e.target.textContent = "Sound: " + (muted ? "off" : "on");
+};
+
+const glow = document.getElementById("glow");
+function follow(e){
+  glow.style.setProperty("--x", e.clientX + "px");
+  glow.style.setProperty("--y", e.clientY + "px");
+}
+addEventListener("pointermove", follow);
+addEventListener("pointerdown", follow);
+document.getElementById("lamp").onclick = e => {
+  glow.hidden = !glow.hidden;
+  e.target.textContent = "Lamp: " + (glow.hidden ? "off" : "on");
+};
+
+// collectible icons and type filters (cards are only hidden, so play order never changes)
+const art = {A:'<path fill="#66c0f4" d="M3 0h10v1h-10zM2 1h1v1h-1zM13 1h1v1h-1zM1 2h1v1h-1zM14 2h1v1h-1zM0 3h1v1h-1zM15 3h1v1h-1zM0 4h1v1h-1zM15 4h1v1h-1zM0 5h1v1h-1zM15 5h1v1h-1zM0 6h1v1h-1zM15 6h1v1h-1zM0 7h1v1h-1zM15 7h1v1h-1zM0 8h1v1h-1zM15 8h1v1h-1zM0 9h1v1h-1zM15 9h1v1h-1zM0 10h1v1h-1zM15 10h1v1h-1zM0 11h1v1h-1zM15 11h1v1h-1zM0 12h1v1h-1zM15 12h1v1h-1zM1 13h1v1h-1zM14 13h1v1h-1zM2 14h1v1h-1zM13 14h1v1h-1zM3 15h10v1h-10z"/><path fill="#1b2838" d="M3 1h10v1h-10zM2 2h12v1h-12zM1 3h3v1h-3zM12 3h3v1h-3zM1 4h2v1h-2zM13 4h2v1h-2zM1 5h2v1h-2zM5 5h10v1h-10zM1 6h2v1h-2zM5 6h10v1h-10zM1 7h3v1h-3zM11 7h4v1h-4zM1 8h4v1h-4zM12 8h3v1h-3zM1 9h10v1h-10zM13 9h2v1h-2zM1 10h10v1h-10zM13 10h2v1h-2zM1 11h2v1h-2zM13 11h2v1h-2zM1 12h3v1h-3zM12 12h3v1h-3zM2 13h12v1h-12zM3 14h10v1h-10z"/><path fill="#ffffff" d="M4 3h8v1h-8zM3 4h10v1h-10zM3 5h2v1h-2zM3 6h2v1h-2zM4 7h7v1h-7zM5 8h7v1h-7zM11 9h2v1h-2zM11 10h2v1h-2zM3 11h10v1h-10zM4 12h8v1h-8z"/>',M:'<path fill="#f4f1e6" d="M4 1h8v1h-8zM3 2h10v1h-10zM2 3h12v1h-12zM2 4h2v1h-2zM7 4h2v1h-2zM12 4h2v1h-2zM2 5h2v1h-2zM7 5h2v1h-2zM12 5h2v1h-2zM2 6h2v1h-2zM7 6h2v1h-2zM12 6h2v1h-2zM2 7h12v1h-12zM2 8h1v1h-1zM4 8h3v1h-3zM9 8h3v1h-3zM13 8h1v1h-1zM2 9h12v1h-12zM3 10h10v1h-10zM3 11h2v1h-2zM6 11h1v1h-1zM8 11h1v1h-1zM10 11h3v1h-3zM4 12h8v1h-8z"/><path fill="#1a1418" d="M4 4h3v1h-3zM9 4h3v1h-3zM4 5h3v1h-3zM9 5h3v1h-3zM4 6h3v1h-3zM9 6h3v1h-3zM7 8h2v1h-2zM5 11h1v1h-1zM7 11h1v1h-1zM9 11h1v1h-1z"/><path fill="#d93a3a" d="M3 8h1v1h-1zM12 8h1v1h-1z"/><path fill="#9aa0a8" d="M5 13h6v1h-6z"/>',P:'<path fill="#c08a4a" d="M2 1h11v1h-11zM2 2h1v1h-1zM12 2h2v1h-2zM2 3h1v1h-1zM13 3h1v1h-1zM2 4h1v1h-1zM13 4h1v1h-1zM2 5h1v1h-1zM13 5h1v1h-1zM2 6h1v1h-1zM13 6h1v1h-1zM2 7h1v1h-1zM13 7h1v1h-1zM2 8h1v1h-1zM13 8h1v1h-1zM2 9h1v1h-1zM13 9h1v1h-1zM2 10h1v1h-1zM13 10h1v1h-1zM2 11h1v1h-1zM13 11h1v1h-1zM2 12h1v1h-1zM13 12h1v1h-1zM2 13h4v1h-4zM7 13h3v1h-3zM11 13h3v1h-3z"/><path fill="#f4f1e6" d="M3 2h9v1h-9zM3 3h1v1h-1zM11 3h2v1h-2zM3 4h1v1h-1zM11 4h2v1h-2zM3 5h4v1h-4zM9 5h4v1h-4zM3 6h3v1h-3zM10 6h3v1h-3zM3 7h2v1h-2zM11 7h2v1h-2zM3 8h3v1h-3zM10 8h3v1h-3zM3 9h2v1h-2zM11 9h2v1h-2zM3 10h10v1h-10zM3 11h1v1h-1zM11 11h2v1h-2zM3 12h10v1h-10zM6 13h1v1h-1zM10 13h1v1h-1z"/><path fill="#d93a3a" d="M4 3h7v1h-7zM4 4h7v1h-7zM4 11h7v1h-7z"/><path fill="#1a1418" d="M7 5h2v1h-2zM6 6h4v1h-4zM5 7h6v1h-6zM6 8h4v1h-4zM5 9h6v1h-6z"/>',S:'<path fill="#9aa0a8" d="M4 0h1v1h-1zM9 0h1v1h-1zM3 1h2v1h-2zM9 1h2v1h-2zM3 2h2v1h-2zM9 2h2v1h-2zM3 3h8v1h-8zM3 4h1v1h-1zM5 4h4v1h-4zM10 4h1v1h-1zM3 5h8v1h-8zM4 6h6v1h-6zM5 7h4v1h-4zM4 8h8v1h-8zM3 9h9v1h-9zM3 10h8v1h-8zM3 11h8v1h-8zM3 13h8v1h-8z"/><path fill="#1a1418" d="M4 4h1v1h-1zM9 4h1v1h-1z"/><path fill="#ff8a1f" d="M13 5h1v1h-1zM12 6h1v1h-1zM14 6h1v1h-1zM12 7h1v1h-1zM14 7h1v1h-1z"/><path fill="#ffd23f" d="M13 6h1v1h-1zM13 7h1v1h-1z"/><path fill="#f4f1e6" d="M13 8h1v1h-1zM12 9h2v1h-2zM13 10h1v1h-1z"/><path fill="#5d636d" d="M2 12h10v1h-10zM2 13h1v1h-1zM11 13h1v1h-1zM2 14h10v1h-10z"/>',K:'<path fill="#8a5a2b" d="M5 1h6v1h-6zM4 2h1v1h-1zM11 2h1v1h-1zM3 3h1v1h-1zM12 3h1v1h-1zM2 4h1v1h-1zM13 4h1v1h-1zM2 5h1v1h-1zM13 5h1v1h-1zM2 6h1v1h-1zM13 6h1v1h-1zM3 7h1v1h-1zM12 7h1v1h-1zM3 8h1v1h-1zM12 8h1v1h-1zM3 9h1v1h-1zM12 9h1v1h-1zM4 10h1v1h-1zM11 10h1v1h-1zM4 11h1v1h-1zM11 11h1v1h-1zM5 12h1v1h-1zM10 12h1v1h-1zM5 13h1v1h-1zM10 13h1v1h-1zM5 14h6v1h-6z"/><path fill="#c08a4a" d="M5 2h6v1h-6zM4 3h3v1h-3zM9 3h3v1h-3zM3 4h4v1h-4zM9 4h4v1h-4zM3 5h2v1h-2zM11 5h2v1h-2zM3 6h4v1h-4zM9 6h4v1h-4zM4 7h3v1h-3zM9 7h3v1h-3zM4 8h3v1h-3zM9 8h3v1h-3zM4 9h8v1h-8zM5 10h6v1h-6zM5 11h6v1h-6zM6 12h4v1h-4zM6 13h4v1h-4z"/><path fill="#c9a227" d="M7 3h2v1h-2zM7 4h2v1h-2zM5 5h6v1h-6zM7 6h2v1h-2zM7 7h2v1h-2zM7 8h2v1h-2z"/>',R:'<path fill="#c08a4a" d="M3 1h2v1h-2zM3 2h2v1h-2zM3 3h2v1h-2zM3 4h6v1h-6zM3 5h2v1h-2zM3 6h6v1h-6zM3 7h2v1h-2zM3 8h11v1h-11z"/><path fill="#8a5a2b" d="M3 9h11v1h-11zM3 10h2v1h-2zM12 10h2v1h-2zM3 11h2v1h-2zM12 11h2v1h-2zM3 12h2v1h-2zM12 12h2v1h-2zM3 13h2v1h-2zM12 13h2v1h-2z"/>',X:'<path fill="#ffd23f" d="M2 1h1v1h-1zM13 1h1v1h-1zM3 2h1v1h-1zM12 2h1v1h-1zM4 3h1v1h-1zM11 3h1v1h-1zM5 4h1v1h-1zM10 4h1v1h-1zM1 6h1v1h-1zM14 6h1v1h-1zM2 7h3v1h-3zM7 7h2v1h-2zM11 7h3v1h-3zM7 8h2v1h-2zM1 9h3v1h-3zM7 9h2v1h-2zM12 9h3v1h-3zM0 10h1v1h-1zM7 10h2v1h-2zM15 10h1v1h-1zM2 11h2v1h-2zM7 11h2v1h-2zM12 11h2v1h-2zM1 12h1v1h-1zM7 12h2v1h-2zM14 12h1v1h-1z"/><path fill="#7fbf4a" d="M6 4h4v1h-4zM5 5h1v1h-1zM7 5h2v1h-2zM10 5h1v1h-1zM5 6h6v1h-6zM5 7h2v1h-2zM9 7h2v1h-2zM4 8h3v1h-3zM9 8h3v1h-3zM4 9h3v1h-3zM9 9h3v1h-3zM4 10h3v1h-3zM9 10h3v1h-3zM4 11h3v1h-3zM9 11h3v1h-3zM5 12h2v1h-2zM9 12h2v1h-2zM6 13h4v1h-4z"/><path fill="#d93a3a" d="M6 5h1v1h-1zM9 5h1v1h-1z"/>'};
+const icon = t => '<svg class="kind" viewBox="0 0 16 16" aria-hidden="true">' + art[t] + '</svg>';
+boxes.forEach(b => b.insertAdjacentHTML("afterend", icon(b.dataset.type)));
+const FKEY = KEY + "-filters";
+let off = [];
+try { off = JSON.parse(localStorage.getItem(FKEY)) || []; } catch (e) {}
+const bar2 = document.createElement("div");
+bar2.className = "filters";
+const kinds = [...new Set(boxes.map(b => b.dataset.type))];
+function plural(t){
+  if (names[t] === "Candle/lantern") return "Candles/lanterns";
+  return names[t].endsWith("s") ? names[t] : names[t] + "s";
+}
+function applyFilters(){
+  boxes.forEach(b => b.closest(".card").hidden = off.includes(b.dataset.type));
+  document.querySelectorAll("section").forEach(s => s.hidden = !s.querySelector(".card:not([hidden])"));
+  bar2.querySelectorAll("button").forEach(x => x.setAttribute("aria-pressed", !off.includes(x.dataset.kind)));
+}
+kinds.forEach(t => {
+  const x = document.createElement("button");
+  x.className = "kind-filter";
+  x.dataset.kind = t;
+  x.innerHTML = icon(t) + plural(t);
+  x.onclick = () => {
+    off = off.includes(t) ? off.filter(k => k !== t) : off.concat(t);
+    try { localStorage.setItem(FKEY, JSON.stringify(off)); } catch (e) {}
+    applyFilters();
+  };
+  bar2.appendChild(x);
+});
+const hint = document.createElement("div");
+hint.className = "hint";
+hint.textContent = "Show or hide by type:";
+list.before(hint, bar2);
+applyFilters();
+
+// collapse whole chapters: only the heading and its box stay visible
+const CKEY = KEY + "-chapters";
+let shut = [];
+try { shut = JSON.parse(localStorage.getItem(CKEY)) || []; } catch (e) {}
+const sections = [...list.querySelectorAll("section")];
+function applyShut(){
+  sections.forEach(s => {
+    const h = s.querySelector("h2"), title = h.dataset.title;
+    s.classList.toggle("shut", shut.includes(title));
+    h.querySelector("input").checked = shut.includes(title);
+  });
+  try { localStorage.setItem(CKEY, JSON.stringify(shut)); } catch (e) {}
+}
+sections.forEach((s, i) => {
+  const h = s.querySelector("h2");
+  h.dataset.title = chapters[i][0];
+  const l = document.createElement("label");
+  l.className = "collapse";
+  l.innerHTML = '<input type="checkbox"><span>Collapse</span>';
+  h.appendChild(l);
+  l.querySelector("input").addEventListener("change", e => {
+    e.stopPropagation();   // not a collectible: no tick saved, no sound
+    shut = shut.filter(t => t !== h.dataset.title);
+    if (e.target.checked) shut.push(h.dataset.title);
+    applyShut();
+  });
+});
+document.getElementById("reset").addEventListener("click", () => {
+  if (!Object.values(done).some(Boolean)) { shut = []; applyShut(); }
+});
+applyShut();
+</script>
+</body>
+</html>
