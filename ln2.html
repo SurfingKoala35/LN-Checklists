@@ -77,13 +77,15 @@ h2{flex-wrap:wrap;align-items:center;gap:8px}
 h2 small{margin-left:auto}
 .collapse{display:flex;align-items:center;gap:6px;margin:0;padding:8px 0 8px 8px;background:none;font-size:14px;letter-spacing:0;text-transform:none}
 section.shut .card{display:none}
+.card.ach{border-left-color:#66c0f4}
+.card.ach b{color:#8fd0f8}
 </style>
 </head>
 <body>
 <div id="glow"></div>
 <main>
 <h1>Little Nightmares II</h1>
-<p>18 Glitching Remains (all of them unlock the secret ending) and 9 hats, in play order.</p>
+<p>18 Glitching Remains (all of them unlock the secret ending) and 9 hats, in play order. Plus 35 Steam achievements.</p>
 <progress id="bar" value="0"></progress>
 <p class="count" id="total"></p>
 <button id="hide">Hide completed</button>
@@ -179,6 +181,7 @@ picker.onchange = () => {
   im.onerror = () => warn("That picture could not be read.");
   im.src = url;
 };
+chapters.push(["Level completion achievements", []], ["Collection, challenge and other achievements", []]);
 const num = {R:0, H:0};
 chapters.forEach(([title, items, key], c) => {
   // main chapters keep their old save slots even though the DLC now sits above them
@@ -210,6 +213,22 @@ chapters.forEach(([title, items, key], c) => {
   });
   list.appendChild(sec);
 });
+// Steam achievements: added as their own cards, so collectible save slots never shift
+const ACH = {"run": [[0, 0, "Evasive Prey", "Get to the Hunter's house without dying. Guides disagree on the exact rule, so the safest run is no deaths at all in Chapter 1, bear traps especially."], [0, 2, "What's in the Box?!", "In the Hunter's house kitchen, open the fridge by its handle."], [0, 5, "Fair Prey", "Wear the Raccoon Hat when you shoot the Hunter. To be safe, keep it on from the moment you find it."], [1, 3, "Referee!", "Put on the Soccer Ball Hat and run through a goal in the playground. Do this before going too far into the school."], [1, 3, "Fly Free", "In the dormitory, pick up the paper plane by the far left bunk beds and throw it out of the window."], [1, 4, "Bully of Bullies", "In the classroom, get spotted, then pull the bookcase down on the pupils chasing you."], [1, 4, "Merciful Feat", "Free or pass the chained pupil who is drawing on the floor without killing him."], [1, 7, "Mono Tones", "Run back and forth across the piano keys before you leave the school."], [2, 1, "Hunger", "Pull the vending machine handle until the drinks stop coming (five or six times)."], [2, 1, "X Best Friends", "Switch on the X-ray, quickly take Six's hand and step behind the screen together."], [2, 2, "Toys Are For Kids", "Wear the Teddy Bear Hat when you burn the teddy with the key in the incinerator."], [2, 3, "...And Stay Dead!", "Once you have the hammer, hit the hand at least three more times after it stops."], [2, 4, "Popcorn", "Take the corn cob from beside a wheelchair upstairs and burn it in the incinerator."], [2, 4, "Objection", "Take the cheese from the cell, go through the barred opening and throw it down the hole."], [2, 6, "Medicine Ball", "After escaping the mannequins, throw the medicine ball through the boarded door at the hands."], [2, 6, "First Do No Harm", "When the Doctor is stuck in the incinerator, leave without pulling the lever."], [3, 4, "Post Industrial", "Wearing the Mail Carrier Hat, take the package from the suitcase by the trash chute and post it through the door with the scrawled eye."], [3, 5, "Unladylike", "After the zipline, go back along the roof, enter the next window and smash the porcelain statue of the Lady."]], "end": [[["Foraged", "Finish Chapter 1."], ["Schooled", "Finish Chapter 2."], ["Hospitalised", "Finish Chapter 3."], ["Paled", "Finish Chapter 4."], ["Signal Interruption", "Finish Chapter 5."], ["True Colours", "Unlocks with story progress; nothing extra to do."]], [["Wild Kids", "Collect every Chapter 1 Glitching Remain."], ["School Kids", "Collect every Chapter 2 Glitching Remain."], ["Sick Kids", "Collect every Chapter 3 Glitching Remain."], ["Pale Kids", "Collect every Chapter 4 Glitching Remain."], ["No More Remains", "Collect all Glitching Remains."], ["Half Hat", "Collect half of the hats."], ["Far Ahead", "Collect all the hats."], ["How Do I Look?", "After finishing the game, load a chapter and put on the last hat you unlocked."], ["Twenty-Six", "Call Six 26 times."], ["In the Palm of My Hand", "Hold Six's hand for six minutes."], ["Primetime Content Consumer", "Unlock every other achievement."]]]};
+function achCard(title, how){
+  const id = "ach-" + title.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+  const card = document.createElement("div");
+  card.className = "card ach";
+  card.innerHTML = '<label><input type="checkbox" data-id="' + id + '" data-type="A"><span><b></b> </span></label>';
+  card.querySelector("b").textContent = title + ":";
+  card.querySelector("span").append(how);
+  return card;
+}
+names.A = "Steam achievement";
+const secs = list.querySelectorAll("section");
+const before = [...secs].map(s => [...s.querySelectorAll(".card")]);
+ACH.run.forEach(([s, pos, title, how]) => secs[s].insertBefore(achCard(title, how), before[s][pos] || null));
+ACH.end.forEach((group, i) => group.forEach(([title, how]) => secs[secs.length - 2 + i].appendChild(achCard(title, how))));
 const boxes = [...document.querySelectorAll("[data-id]")];
 
 function refresh(){
@@ -221,11 +240,12 @@ function refresh(){
     const all = boxes.filter(b => b.dataset.type === t);
     return all.filter(b => b.checked).length + "/" + all.length;
   };
-  const n = boxes.filter(b => b.checked).length;
+  const items = boxes.filter(b => b.dataset.type !== "A");
+  const n = items.filter(b => b.checked).length;
   const bar = document.getElementById("bar");
-  bar.max = boxes.length; bar.value = n;
+  bar.max = items.length; bar.value = n;
   document.getElementById("total").textContent =
-    n + "/" + boxes.length + " found  •  Glitching Remains " + count("R") + "  •  Hats " + count("H");
+    n + "/" + items.length + " found  •  " + Object.keys(names).map(t => plural(t) + " " + count(t)).join("  •  ");
   document.querySelectorAll("section").forEach(s => {
     const all = s.querySelectorAll("input[data-id]");
     s.querySelector("small").textContent = s.querySelectorAll("input[data-id]:checked").length + "/" + all.length;
@@ -300,7 +320,7 @@ document.getElementById("lamp").onclick = e => {
 };
 
 // collectible icons and type filters (cards are only hidden, so play order never changes)
-const art = {R:'<path fill="#4ff0e8" d="M5 1h4v1h-4zM5 2h1v1h-1zM8 2h1v1h-1zM5 3h4v1h-4zM3 5h8v1h-8zM2 7h8v1h-8zM4 9h8v1h-8zM7 10h4v1h-4zM6 11h4v1h-4zM4 13h2v1h-2zM10 13h2v1h-2zM11 14h3v1h-3z"/><path fill="#ff4fb0" d="M2 2h2v1h-2zM11 3h2v1h-2zM5 6h8v1h-8zM2 10h4v1h-4zM12 11h2v1h-2zM2 14h3v1h-3z"/><path fill="#f4f1e6" d="M6 2h2v1h-2z"/>',H:'<path fill="#c08a4a" d="M5 3h6v1h-6zM4 4h8v1h-8zM3 5h10v1h-10zM3 6h10v1h-10zM3 7h10v1h-10z"/><path fill="#d93a3a" d="M3 8h10v1h-10zM3 9h10v1h-10z"/><path fill="#8a5a2b" d="M1 10h14v1h-14zM0 11h16v1h-16zM1 12h14v1h-14z"/>'};
+const art = {A:'<path fill="#66c0f4" d="M3 0h10v1h-10zM2 1h1v1h-1zM13 1h1v1h-1zM1 2h1v1h-1zM14 2h1v1h-1zM0 3h1v1h-1zM15 3h1v1h-1zM0 4h1v1h-1zM15 4h1v1h-1zM0 5h1v1h-1zM15 5h1v1h-1zM0 6h1v1h-1zM15 6h1v1h-1zM0 7h1v1h-1zM15 7h1v1h-1zM0 8h1v1h-1zM15 8h1v1h-1zM0 9h1v1h-1zM15 9h1v1h-1zM0 10h1v1h-1zM15 10h1v1h-1zM0 11h1v1h-1zM15 11h1v1h-1zM0 12h1v1h-1zM15 12h1v1h-1zM1 13h1v1h-1zM14 13h1v1h-1zM2 14h1v1h-1zM13 14h1v1h-1zM3 15h10v1h-10z"/><path fill="#1b2838" d="M3 1h10v1h-10zM2 2h12v1h-12zM1 3h3v1h-3zM12 3h3v1h-3zM1 4h2v1h-2zM13 4h2v1h-2zM1 5h2v1h-2zM5 5h10v1h-10zM1 6h2v1h-2zM5 6h10v1h-10zM1 7h3v1h-3zM11 7h4v1h-4zM1 8h4v1h-4zM12 8h3v1h-3zM1 9h10v1h-10zM13 9h2v1h-2zM1 10h10v1h-10zM13 10h2v1h-2zM1 11h2v1h-2zM13 11h2v1h-2zM1 12h3v1h-3zM12 12h3v1h-3zM2 13h12v1h-12zM3 14h10v1h-10z"/><path fill="#ffffff" d="M4 3h8v1h-8zM3 4h10v1h-10zM3 5h2v1h-2zM3 6h2v1h-2zM4 7h7v1h-7zM5 8h7v1h-7zM11 9h2v1h-2zM11 10h2v1h-2zM3 11h10v1h-10zM4 12h8v1h-8z"/>',R:'<path fill="#4ff0e8" d="M5 1h4v1h-4zM5 2h1v1h-1zM8 2h1v1h-1zM5 3h4v1h-4zM3 5h8v1h-8zM2 7h8v1h-8zM4 9h8v1h-8zM7 10h4v1h-4zM6 11h4v1h-4zM4 13h2v1h-2zM10 13h2v1h-2zM11 14h3v1h-3z"/><path fill="#ff4fb0" d="M2 2h2v1h-2zM11 3h2v1h-2zM5 6h8v1h-8zM2 10h4v1h-4zM12 11h2v1h-2zM2 14h3v1h-3z"/><path fill="#f4f1e6" d="M6 2h2v1h-2z"/>',H:'<path fill="#c08a4a" d="M5 3h6v1h-6zM4 4h8v1h-8zM3 5h10v1h-10zM3 6h10v1h-10zM3 7h10v1h-10z"/><path fill="#d93a3a" d="M3 8h10v1h-10zM3 9h10v1h-10z"/><path fill="#8a5a2b" d="M1 10h14v1h-14zM0 11h16v1h-16zM1 12h14v1h-14z"/>'};
 const icon = t => '<svg class="kind" viewBox="0 0 16 16" aria-hidden="true">' + art[t] + '</svg>';
 boxes.forEach(b => b.insertAdjacentHTML("afterend", icon(b.dataset.type)));
 const FKEY = KEY + "-filters";

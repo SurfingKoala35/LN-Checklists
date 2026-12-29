@@ -58,13 +58,15 @@ h2{flex-wrap:wrap;align-items:center;gap:8px}
 h2 small{margin-left:auto}
 .collapse{display:flex;align-items:center;gap:6px;margin:0;padding:8px 0 8px 8px;background:none;font-size:14px;letter-spacing:0;text-transform:none}
 section.shut .card{display:none}
+.card.ach{border-left-color:#66c0f4}
+.card.ach b{color:#8fd0f8}
 </style>
 </head>
 <body>
 <div id="glow"></div>
 <main>
 <h1>Little Nightmares</h1>
-<p>15 DLC bottles, 12 huggable Nomes, 10 statues and 26 candles/lanterns, in play order. The 13th Nome is a story scene where Six eats it, so it is not listed.</p>
+<p>15 DLC bottles, 12 huggable Nomes, 10 statues and 26 candles/lanterns, in play order. The 13th Nome is a story scene where Six eats it, so it is not listed. Plus 22 Steam achievements.</p>
 <progress id="bar" value="0"></progress>
 <p class="count" id="total"></p>
 <button id="hide">Hide completed</button>
@@ -204,6 +206,7 @@ picker.onchange = () => {
   im.onerror = () => warn("That picture could not be read.");
   im.src = url;
 };
+chapters.push(["Level completion achievements", []], ["Collection, challenge and other achievements", []]);
 const num = {N:0, S:0, C:0};
 chapters.forEach(([title, items, key], c) => {
   // main chapters keep their old save slots even though the DLC now sits above them
@@ -237,6 +240,22 @@ chapters.forEach(([title, items, key], c) => {
   });
   list.appendChild(sec);
 });
+// Steam achievements: added as their own cards, so collectible save slots never shift
+const ACH = {"run": [[0, 3, "Fun & Games Ahead", "After the fishtail lure, pick up the ball of bandages and throw it into the bin."], [1, 2, "Ashes in the Maw", "Take the wooden Nome from the Janitor's workbench and keep hold of it. After the next bottle, throw it into the coal furnace."], [2, 4, "Ashes to Ashes", "Earlier, take the reddish-brown book with the half gold mask from the library and use your flashlight on the shadow creatures in the room left of the foyer. Now put the book on the shelf near the elevator and push the vase in the hidden room that opens."], [3, 0, "Highly Sprung", "Jump on the bed six or more times before you leave the first room. If you miss it, there is a bed in the room with the second statue."], [4, 11, "Six's Song", "On the hanging piano, run back and forth across the keys until it unlocks."], [5, 4, "Kitchen Hand", "Throw three ingredients (carrot, sausage, fish or cheese) into the big pot in the kitchen. Hide under a table when the cook sees you."]], "end": [[["The Prison", "Complete Chapter 1."], ["The Lair", "Complete Chapter 2."], ["The Kitchen", "Complete Chapter 3."], ["The Guest Area", "Complete Chapter 4."], ["The Lady's Quarters", "Complete Chapter 5."], ["So Close", "Complete DLC 1: The Depths."], ["End in Sight", "Complete DLC 2: The Hideaway."], ["We'll Meet Again", "Complete DLC 3: The Residence."]], [["Not Alone", "Open all 5 flotsam bottles in The Depths."], ["Is Anybody Out There?", "Open all 5 flotsam bottles in The Hideaway."], ["I'm Losing You", "Open all 5 flotsam bottles in The Residence."], ["Little Lost Things", "Hug all 13 Nomes. Your list has the 12 you can hug yourself; the 13th is the story scene."], ["Rascal", "Break all 10 statues."], ["Light Up Your Life", "Light 20 candles or lanterns."], ["Elusive", "Slip away from an enemy just as it grabs for you, several times (Chapters 2 to 4)."], ["Hard to the Core", "Finish the game in under an hour without dying."]]]};
+function achCard(title, how){
+  const id = "ach-" + title.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+  const card = document.createElement("div");
+  card.className = "card ach";
+  card.innerHTML = '<label><input type="checkbox" data-id="' + id + '" data-type="A"><span><b></b> </span></label>';
+  card.querySelector("b").textContent = title + ":";
+  card.querySelector("span").append(how);
+  return card;
+}
+names.A = "Steam achievement";
+const secs = list.querySelectorAll("section");
+const before = [...secs].map(s => [...s.querySelectorAll(".card")]);
+ACH.run.forEach(([s, pos, title, how]) => secs[s].insertBefore(achCard(title, how), before[s][pos] || null));
+ACH.end.forEach((group, i) => group.forEach(([title, how]) => secs[secs.length - 2 + i].appendChild(achCard(title, how))));
 const boxes = [...document.querySelectorAll("[data-id]")];
 
 function refresh(){
@@ -248,13 +267,12 @@ function refresh(){
     const all = boxes.filter(b => b.dataset.type === t);
     return all.filter(b => b.checked).length + "/" + all.length;
   };
-  const n = boxes.filter(b => b.checked).length;
+  const items = boxes.filter(b => b.dataset.type !== "A");
+  const n = items.filter(b => b.checked).length;
   const bar = document.getElementById("bar");
-  bar.max = boxes.length; bar.value = n;
+  bar.max = items.length; bar.value = n;
   document.getElementById("total").textContent =
-    n + "/" + boxes.length + " found  •  Nomes " + count("N") +
-    "  •  Bottles " + count("B") +
-    "  •  Statues " + count("S") + "  •  Candles " + count("C");
+    n + "/" + items.length + " found  •  " + Object.keys(names).map(t => plural(t) + " " + count(t)).join("  •  ");
   document.querySelectorAll("section").forEach(s => {
     const all = s.querySelectorAll("input[data-id]");
     s.querySelector("small").textContent = s.querySelectorAll("input[data-id]:checked").length + "/" + all.length;
@@ -335,7 +353,7 @@ document.getElementById("lamp").onclick = e => {
 };
 
 // collectible icons and type filters (cards are only hidden, so play order never changes)
-const art = {N:'<path fill="#d93a3a" d="M7 0h2v1h-2zM7 1h2v1h-2zM6 2h4v1h-4zM6 3h4v1h-4zM5 4h6v1h-6zM5 5h6v1h-6zM4 6h8v1h-8zM4 7h8v1h-8zM3 8h10v1h-10z"/><path fill="#8e1f2b" d="M3 9h10v1h-10z"/><path fill="#f2c29b" d="M4 10h1v1h-1zM6 10h4v1h-4zM11 10h1v1h-1zM4 11h8v1h-8z"/><path fill="#1a1418" d="M5 10h1v1h-1zM10 10h1v1h-1z"/><path fill="#c08a4a" d="M5 12h6v1h-6zM4 13h8v1h-8z"/><path fill="#8a5a2b" d="M5 14h2v1h-2zM9 14h2v1h-2z"/>',S:'<path fill="#9aa0a8" d="M5 1h6v1h-6zM4 2h8v1h-8zM4 3h1v1h-1zM7 3h2v1h-2zM11 3h1v1h-1zM4 4h8v1h-8zM5 5h3v1h-3zM9 5h2v1h-2zM6 6h1v1h-1zM9 6h1v1h-1zM4 7h3v1h-3zM9 7h3v1h-3zM3 8h4v1h-4zM8 8h5v1h-5zM3 9h5v1h-5zM9 9h4v1h-4zM3 10h6v1h-6zM10 10h3v1h-3zM4 12h8v1h-8zM4 13h8v1h-8z"/><path fill="#1a1418" d="M5 3h2v1h-2zM9 3h2v1h-2z"/><path fill="#5d636d" d="M8 5h1v1h-1zM7 6h2v1h-2zM7 7h2v1h-2zM7 8h1v1h-1zM8 9h1v1h-1zM9 10h1v1h-1zM2 11h12v1h-12zM3 12h1v1h-1zM12 12h1v1h-1zM3 13h1v1h-1zM12 13h1v1h-1zM2 14h12v1h-12z"/>',B:'<path fill="#8a5a2b" d="M7 1h2v1h-2zM7 2h2v1h-2zM7 8h2v1h-2zM7 10h2v1h-2z"/><path fill="#1a1418" d="M6 3h1v1h-1zM9 3h1v1h-1zM6 4h1v1h-1zM9 4h1v1h-1zM5 5h1v1h-1zM10 5h1v1h-1zM4 6h1v1h-1zM11 6h1v1h-1zM4 7h1v1h-1zM11 7h1v1h-1zM4 8h1v1h-1zM11 8h1v1h-1zM4 9h1v1h-1zM11 9h1v1h-1zM4 10h1v1h-1zM11 10h1v1h-1zM4 11h1v1h-1zM11 11h1v1h-1zM4 12h1v1h-1zM11 12h1v1h-1zM4 13h1v1h-1zM11 13h1v1h-1zM5 14h6v1h-6z"/><path fill="#bfe6ff" d="M7 3h2v1h-2zM7 4h2v1h-2zM6 5h4v1h-4zM5 6h6v1h-6zM5 7h1v1h-1zM10 7h1v1h-1zM5 8h1v1h-1zM10 8h1v1h-1zM5 9h1v1h-1zM10 9h1v1h-1zM5 10h1v1h-1zM10 10h1v1h-1zM5 11h1v1h-1zM10 11h1v1h-1z"/><path fill="#f4f1e6" d="M6 7h4v1h-4zM6 8h1v1h-1zM9 8h1v1h-1zM6 9h4v1h-4zM6 10h1v1h-1zM9 10h1v1h-1zM6 11h4v1h-4z"/><path fill="#3fae5a" d="M5 12h6v1h-6zM5 13h6v1h-6z"/>',C:'<path fill="#ff8a1f" d="M7 0h1v1h-1zM6 1h2v1h-2zM6 2h1v1h-1zM8 2h1v1h-1zM5 3h1v1h-1zM9 3h1v1h-1zM5 4h1v1h-1zM9 4h1v1h-1zM6 5h1v1h-1zM8 5h1v1h-1z"/><path fill="#ffd23f" d="M7 2h1v1h-1zM6 3h3v1h-3zM6 4h1v1h-1zM8 4h1v1h-1zM7 5h1v1h-1z"/><path fill="#f4f1e6" d="M7 4h1v1h-1zM5 7h6v1h-6zM5 8h4v1h-4zM10 8h1v1h-1zM5 9h1v1h-1zM7 9h2v1h-2zM10 9h1v1h-1zM5 10h1v1h-1zM7 10h4v1h-4zM5 11h6v1h-6zM5 12h6v1h-6z"/><path fill="#1a1418" d="M7 6h1v1h-1z"/><path fill="#9aa0a8" d="M9 8h1v1h-1zM6 9h1v1h-1zM9 9h1v1h-1zM6 10h1v1h-1z"/><path fill="#c9a227" d="M3 13h10v1h-10zM4 14h8v1h-8z"/>'};
+const art = {A:'<path fill="#66c0f4" d="M3 0h10v1h-10zM2 1h1v1h-1zM13 1h1v1h-1zM1 2h1v1h-1zM14 2h1v1h-1zM0 3h1v1h-1zM15 3h1v1h-1zM0 4h1v1h-1zM15 4h1v1h-1zM0 5h1v1h-1zM15 5h1v1h-1zM0 6h1v1h-1zM15 6h1v1h-1zM0 7h1v1h-1zM15 7h1v1h-1zM0 8h1v1h-1zM15 8h1v1h-1zM0 9h1v1h-1zM15 9h1v1h-1zM0 10h1v1h-1zM15 10h1v1h-1zM0 11h1v1h-1zM15 11h1v1h-1zM0 12h1v1h-1zM15 12h1v1h-1zM1 13h1v1h-1zM14 13h1v1h-1zM2 14h1v1h-1zM13 14h1v1h-1zM3 15h10v1h-10z"/><path fill="#1b2838" d="M3 1h10v1h-10zM2 2h12v1h-12zM1 3h3v1h-3zM12 3h3v1h-3zM1 4h2v1h-2zM13 4h2v1h-2zM1 5h2v1h-2zM5 5h10v1h-10zM1 6h2v1h-2zM5 6h10v1h-10zM1 7h3v1h-3zM11 7h4v1h-4zM1 8h4v1h-4zM12 8h3v1h-3zM1 9h10v1h-10zM13 9h2v1h-2zM1 10h10v1h-10zM13 10h2v1h-2zM1 11h2v1h-2zM13 11h2v1h-2zM1 12h3v1h-3zM12 12h3v1h-3zM2 13h12v1h-12zM3 14h10v1h-10z"/><path fill="#ffffff" d="M4 3h8v1h-8zM3 4h10v1h-10zM3 5h2v1h-2zM3 6h2v1h-2zM4 7h7v1h-7zM5 8h7v1h-7zM11 9h2v1h-2zM11 10h2v1h-2zM3 11h10v1h-10zM4 12h8v1h-8z"/>',N:'<path fill="#d93a3a" d="M7 0h2v1h-2zM7 1h2v1h-2zM6 2h4v1h-4zM6 3h4v1h-4zM5 4h6v1h-6zM5 5h6v1h-6zM4 6h8v1h-8zM4 7h8v1h-8zM3 8h10v1h-10z"/><path fill="#8e1f2b" d="M3 9h10v1h-10z"/><path fill="#f2c29b" d="M4 10h1v1h-1zM6 10h4v1h-4zM11 10h1v1h-1zM4 11h8v1h-8z"/><path fill="#1a1418" d="M5 10h1v1h-1zM10 10h1v1h-1z"/><path fill="#c08a4a" d="M5 12h6v1h-6zM4 13h8v1h-8z"/><path fill="#8a5a2b" d="M5 14h2v1h-2zM9 14h2v1h-2z"/>',S:'<path fill="#9aa0a8" d="M5 1h6v1h-6zM4 2h8v1h-8zM4 3h1v1h-1zM7 3h2v1h-2zM11 3h1v1h-1zM4 4h8v1h-8zM5 5h3v1h-3zM9 5h2v1h-2zM6 6h1v1h-1zM9 6h1v1h-1zM4 7h3v1h-3zM9 7h3v1h-3zM3 8h4v1h-4zM8 8h5v1h-5zM3 9h5v1h-5zM9 9h4v1h-4zM3 10h6v1h-6zM10 10h3v1h-3zM4 12h8v1h-8zM4 13h8v1h-8z"/><path fill="#1a1418" d="M5 3h2v1h-2zM9 3h2v1h-2z"/><path fill="#5d636d" d="M8 5h1v1h-1zM7 6h2v1h-2zM7 7h2v1h-2zM7 8h1v1h-1zM8 9h1v1h-1zM9 10h1v1h-1zM2 11h12v1h-12zM3 12h1v1h-1zM12 12h1v1h-1zM3 13h1v1h-1zM12 13h1v1h-1zM2 14h12v1h-12z"/>',B:'<path fill="#8a5a2b" d="M7 1h2v1h-2zM7 2h2v1h-2zM7 8h2v1h-2zM7 10h2v1h-2z"/><path fill="#1a1418" d="M6 3h1v1h-1zM9 3h1v1h-1zM6 4h1v1h-1zM9 4h1v1h-1zM5 5h1v1h-1zM10 5h1v1h-1zM4 6h1v1h-1zM11 6h1v1h-1zM4 7h1v1h-1zM11 7h1v1h-1zM4 8h1v1h-1zM11 8h1v1h-1zM4 9h1v1h-1zM11 9h1v1h-1zM4 10h1v1h-1zM11 10h1v1h-1zM4 11h1v1h-1zM11 11h1v1h-1zM4 12h1v1h-1zM11 12h1v1h-1zM4 13h1v1h-1zM11 13h1v1h-1zM5 14h6v1h-6z"/><path fill="#bfe6ff" d="M7 3h2v1h-2zM7 4h2v1h-2zM6 5h4v1h-4zM5 6h6v1h-6zM5 7h1v1h-1zM10 7h1v1h-1zM5 8h1v1h-1zM10 8h1v1h-1zM5 9h1v1h-1zM10 9h1v1h-1zM5 10h1v1h-1zM10 10h1v1h-1zM5 11h1v1h-1zM10 11h1v1h-1z"/><path fill="#f4f1e6" d="M6 7h4v1h-4zM6 8h1v1h-1zM9 8h1v1h-1zM6 9h4v1h-4zM6 10h1v1h-1zM9 10h1v1h-1zM6 11h4v1h-4z"/><path fill="#3fae5a" d="M5 12h6v1h-6zM5 13h6v1h-6z"/>',C:'<path fill="#ff8a1f" d="M7 0h1v1h-1zM6 1h2v1h-2zM6 2h1v1h-1zM8 2h1v1h-1zM5 3h1v1h-1zM9 3h1v1h-1zM5 4h1v1h-1zM9 4h1v1h-1zM6 5h1v1h-1zM8 5h1v1h-1z"/><path fill="#ffd23f" d="M7 2h1v1h-1zM6 3h3v1h-3zM6 4h1v1h-1zM8 4h1v1h-1zM7 5h1v1h-1z"/><path fill="#f4f1e6" d="M7 4h1v1h-1zM5 7h6v1h-6zM5 8h4v1h-4zM10 8h1v1h-1zM5 9h1v1h-1zM7 9h2v1h-2zM10 9h1v1h-1zM5 10h1v1h-1zM7 10h4v1h-4zM5 11h6v1h-6zM5 12h6v1h-6z"/><path fill="#1a1418" d="M7 6h1v1h-1z"/><path fill="#9aa0a8" d="M9 8h1v1h-1zM6 9h1v1h-1zM9 9h1v1h-1zM6 10h1v1h-1z"/><path fill="#c9a227" d="M3 13h10v1h-10zM4 14h8v1h-8z"/>'};
 const icon = t => '<svg class="kind" viewBox="0 0 16 16" aria-hidden="true">' + art[t] + '</svg>';
 boxes.forEach(b => b.insertAdjacentHTML("afterend", icon(b.dataset.type)));
 const FKEY = KEY + "-filters";
