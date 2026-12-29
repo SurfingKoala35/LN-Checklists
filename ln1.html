@@ -50,6 +50,14 @@ button:hover{border-color:#d9b44a;color:#f0d689}
 #glow{position:fixed;inset:0;pointer-events:none;z-index:5;--x:50%;--y:35%;
 background:radial-gradient(circle at var(--x) var(--y),#ffb84a2e 0,#ff9a2a14 90px,transparent 170px,#0007 340px);animation:flicker 4s infinite}
 @media (prefers-reduced-motion:reduce){#glow{animation:none}}
+.hint{margin:14px 0 4px;font-size:14px;opacity:.75}
+.kind-filter{display:inline-flex;align-items:center;gap:6px}
+.kind-filter[aria-pressed="false"]{opacity:.4;text-decoration:line-through;border-style:dashed}
+.kind{width:32px;height:32px;flex:none;shape-rendering:crispEdges}
+h2{flex-wrap:wrap;align-items:center;gap:8px}
+h2 small{margin-left:auto}
+.collapse{display:flex;align-items:center;gap:6px;margin:0;padding:8px 0 8px 8px;background:none;font-size:14px;letter-spacing:0;text-transform:none}
+section.shut .card{display:none}
 </style>
 </head>
 <body>
@@ -248,8 +256,8 @@ function refresh(){
     "  •  Bottles " + count("B") +
     "  •  Statues " + count("S") + "  •  Candles " + count("C");
   document.querySelectorAll("section").forEach(s => {
-    const all = s.querySelectorAll("input");
-    s.querySelector("small").textContent = s.querySelectorAll("input:checked").length + "/" + all.length;
+    const all = s.querySelectorAll("input[data-id]");
+    s.querySelector("small").textContent = s.querySelectorAll("input[data-id]:checked").length + "/" + all.length;
   });
 }
 list.addEventListener("change", e => {
@@ -325,6 +333,75 @@ document.getElementById("lamp").onclick = e => {
   glow.hidden = !glow.hidden;
   e.target.textContent = "Lantern: " + (glow.hidden ? "off" : "on");
 };
+
+// collectible icons and type filters (cards are only hidden, so play order never changes)
+const art = {N:'<path fill="#d93a3a" d="M7 0h2v1h-2zM7 1h2v1h-2zM6 2h4v1h-4zM6 3h4v1h-4zM5 4h6v1h-6zM5 5h6v1h-6zM4 6h8v1h-8zM4 7h8v1h-8zM3 8h10v1h-10z"/><path fill="#8e1f2b" d="M3 9h10v1h-10z"/><path fill="#f2c29b" d="M4 10h1v1h-1zM6 10h4v1h-4zM11 10h1v1h-1zM4 11h8v1h-8z"/><path fill="#1a1418" d="M5 10h1v1h-1zM10 10h1v1h-1z"/><path fill="#c08a4a" d="M5 12h6v1h-6zM4 13h8v1h-8z"/><path fill="#8a5a2b" d="M5 14h2v1h-2zM9 14h2v1h-2z"/>',S:'<path fill="#9aa0a8" d="M5 1h6v1h-6zM4 2h8v1h-8zM4 3h1v1h-1zM7 3h2v1h-2zM11 3h1v1h-1zM4 4h8v1h-8zM5 5h3v1h-3zM9 5h2v1h-2zM6 6h1v1h-1zM9 6h1v1h-1zM4 7h3v1h-3zM9 7h3v1h-3zM3 8h4v1h-4zM8 8h5v1h-5zM3 9h5v1h-5zM9 9h4v1h-4zM3 10h6v1h-6zM10 10h3v1h-3zM4 12h8v1h-8zM4 13h8v1h-8z"/><path fill="#1a1418" d="M5 3h2v1h-2zM9 3h2v1h-2z"/><path fill="#5d636d" d="M8 5h1v1h-1zM7 6h2v1h-2zM7 7h2v1h-2zM7 8h1v1h-1zM8 9h1v1h-1zM9 10h1v1h-1zM2 11h12v1h-12zM3 12h1v1h-1zM12 12h1v1h-1zM3 13h1v1h-1zM12 13h1v1h-1zM2 14h12v1h-12z"/>',B:'<path fill="#8a5a2b" d="M7 1h2v1h-2zM7 2h2v1h-2zM7 8h2v1h-2zM7 10h2v1h-2z"/><path fill="#1a1418" d="M6 3h1v1h-1zM9 3h1v1h-1zM6 4h1v1h-1zM9 4h1v1h-1zM5 5h1v1h-1zM10 5h1v1h-1zM4 6h1v1h-1zM11 6h1v1h-1zM4 7h1v1h-1zM11 7h1v1h-1zM4 8h1v1h-1zM11 8h1v1h-1zM4 9h1v1h-1zM11 9h1v1h-1zM4 10h1v1h-1zM11 10h1v1h-1zM4 11h1v1h-1zM11 11h1v1h-1zM4 12h1v1h-1zM11 12h1v1h-1zM4 13h1v1h-1zM11 13h1v1h-1zM5 14h6v1h-6z"/><path fill="#bfe6ff" d="M7 3h2v1h-2zM7 4h2v1h-2zM6 5h4v1h-4zM5 6h6v1h-6zM5 7h1v1h-1zM10 7h1v1h-1zM5 8h1v1h-1zM10 8h1v1h-1zM5 9h1v1h-1zM10 9h1v1h-1zM5 10h1v1h-1zM10 10h1v1h-1zM5 11h1v1h-1zM10 11h1v1h-1z"/><path fill="#f4f1e6" d="M6 7h4v1h-4zM6 8h1v1h-1zM9 8h1v1h-1zM6 9h4v1h-4zM6 10h1v1h-1zM9 10h1v1h-1zM6 11h4v1h-4z"/><path fill="#3fae5a" d="M5 12h6v1h-6zM5 13h6v1h-6z"/>',C:'<path fill="#ff8a1f" d="M7 0h1v1h-1zM6 1h2v1h-2zM6 2h1v1h-1zM8 2h1v1h-1zM5 3h1v1h-1zM9 3h1v1h-1zM5 4h1v1h-1zM9 4h1v1h-1zM6 5h1v1h-1zM8 5h1v1h-1z"/><path fill="#ffd23f" d="M7 2h1v1h-1zM6 3h3v1h-3zM6 4h1v1h-1zM8 4h1v1h-1zM7 5h1v1h-1z"/><path fill="#f4f1e6" d="M7 4h1v1h-1zM5 7h6v1h-6zM5 8h4v1h-4zM10 8h1v1h-1zM5 9h1v1h-1zM7 9h2v1h-2zM10 9h1v1h-1zM5 10h1v1h-1zM7 10h4v1h-4zM5 11h6v1h-6zM5 12h6v1h-6z"/><path fill="#1a1418" d="M7 6h1v1h-1z"/><path fill="#9aa0a8" d="M9 8h1v1h-1zM6 9h1v1h-1zM9 9h1v1h-1zM6 10h1v1h-1z"/><path fill="#c9a227" d="M3 13h10v1h-10zM4 14h8v1h-8z"/>'};
+const icon = t => '<svg class="kind" viewBox="0 0 16 16" aria-hidden="true">' + art[t] + '</svg>';
+boxes.forEach(b => b.insertAdjacentHTML("afterend", icon(b.dataset.type)));
+const FKEY = KEY + "-filters";
+let off = [];
+try { off = JSON.parse(localStorage.getItem(FKEY)) || []; } catch (e) {}
+const bar2 = document.createElement("div");
+bar2.className = "filters";
+const kinds = [...new Set(boxes.map(b => b.dataset.type))];
+function plural(t){
+  if (names[t] === "Candle/lantern") return "Candles/lanterns";
+  return names[t].endsWith("s") ? names[t] : names[t] + "s";
+}
+function applyFilters(){
+  boxes.forEach(b => b.closest(".card").hidden = off.includes(b.dataset.type));
+  document.querySelectorAll("section").forEach(s => s.hidden = !s.querySelector(".card:not([hidden])"));
+  bar2.querySelectorAll("button").forEach(x => x.setAttribute("aria-pressed", !off.includes(x.dataset.kind)));
+}
+kinds.forEach(t => {
+  const x = document.createElement("button");
+  x.className = "kind-filter";
+  x.dataset.kind = t;
+  x.innerHTML = icon(t) + plural(t);
+  x.onclick = () => {
+    off = off.includes(t) ? off.filter(k => k !== t) : off.concat(t);
+    try { localStorage.setItem(FKEY, JSON.stringify(off)); } catch (e) {}
+    applyFilters();
+  };
+  bar2.appendChild(x);
+});
+const hint = document.createElement("div");
+hint.className = "hint";
+hint.textContent = "Show or hide by type:";
+list.before(hint, bar2);
+applyFilters();
+
+// collapse whole chapters: only the heading and its box stay visible
+const CKEY = KEY + "-chapters";
+let shut = [];
+try { shut = JSON.parse(localStorage.getItem(CKEY)) || []; } catch (e) {}
+const sections = [...list.querySelectorAll("section")];
+function applyShut(){
+  sections.forEach(s => {
+    const h = s.querySelector("h2"), title = h.dataset.title;
+    s.classList.toggle("shut", shut.includes(title));
+    h.querySelector("input").checked = shut.includes(title);
+  });
+  try { localStorage.setItem(CKEY, JSON.stringify(shut)); } catch (e) {}
+}
+sections.forEach((s, i) => {
+  const h = s.querySelector("h2");
+  h.dataset.title = chapters[i][0];
+  const l = document.createElement("label");
+  l.className = "collapse";
+  l.innerHTML = '<input type="checkbox"><span>Collapse</span>';
+  h.appendChild(l);
+  l.querySelector("input").addEventListener("change", e => {
+    e.stopPropagation();   // not a collectible: no tick saved, no sound
+    shut = shut.filter(t => t !== h.dataset.title);
+    if (e.target.checked) shut.push(h.dataset.title);
+    applyShut();
+  });
+});
+document.getElementById("reset").addEventListener("click", () => {
+  if (!Object.values(done).some(Boolean)) { shut = []; applyShut(); }
+});
+applyShut();
 </script>
 </body>
 </html>

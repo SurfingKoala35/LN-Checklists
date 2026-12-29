@@ -69,6 +69,14 @@ button:hover{border-color:#8ff5f0;color:#d8fffd}
 .tools a{color:#7fc4ff}
 #glow{background:radial-gradient(circle at var(--x) var(--y),#e6fbff30 0,#bfefff1c 110px,transparent 170px,#0006 360px);animation:none}
 @media (prefers-reduced-motion:reduce){h1{animation:none}}
+.hint{margin:14px 0 4px;font-size:14px;opacity:.75}
+.kind-filter{display:inline-flex;align-items:center;gap:6px}
+.kind-filter[aria-pressed="false"]{opacity:.4;text-decoration:line-through;border-style:dashed}
+.kind{width:32px;height:32px;flex:none;shape-rendering:crispEdges}
+h2{flex-wrap:wrap;align-items:center;gap:8px}
+h2 small{margin-left:auto}
+.collapse{display:flex;align-items:center;gap:6px;margin:0;padding:8px 0 8px 8px;background:none;font-size:14px;letter-spacing:0;text-transform:none}
+section.shut .card{display:none}
 </style>
 </head>
 <body>
@@ -219,8 +227,8 @@ function refresh(){
   document.getElementById("total").textContent =
     n + "/" + boxes.length + " found  •  Glitching Remains " + count("R") + "  •  Hats " + count("H");
   document.querySelectorAll("section").forEach(s => {
-    const all = s.querySelectorAll("input");
-    s.querySelector("small").textContent = s.querySelectorAll("input:checked").length + "/" + all.length;
+    const all = s.querySelectorAll("input[data-id]");
+    s.querySelector("small").textContent = s.querySelectorAll("input[data-id]:checked").length + "/" + all.length;
   });
 }
 list.addEventListener("change", e => {
@@ -290,6 +298,75 @@ document.getElementById("lamp").onclick = e => {
   glow.hidden = !glow.hidden;
   e.target.textContent = "Flashlight: " + (glow.hidden ? "off" : "on");
 };
+
+// collectible icons and type filters (cards are only hidden, so play order never changes)
+const art = {R:'<path fill="#4ff0e8" d="M5 1h4v1h-4zM5 2h1v1h-1zM8 2h1v1h-1zM5 3h4v1h-4zM3 5h8v1h-8zM2 7h8v1h-8zM4 9h8v1h-8zM7 10h4v1h-4zM6 11h4v1h-4zM4 13h2v1h-2zM10 13h2v1h-2zM11 14h3v1h-3z"/><path fill="#ff4fb0" d="M2 2h2v1h-2zM11 3h2v1h-2zM5 6h8v1h-8zM2 10h4v1h-4zM12 11h2v1h-2zM2 14h3v1h-3z"/><path fill="#f4f1e6" d="M6 2h2v1h-2z"/>',H:'<path fill="#c08a4a" d="M5 3h6v1h-6zM4 4h8v1h-8zM3 5h10v1h-10zM3 6h10v1h-10zM3 7h10v1h-10z"/><path fill="#d93a3a" d="M3 8h10v1h-10zM3 9h10v1h-10z"/><path fill="#8a5a2b" d="M1 10h14v1h-14zM0 11h16v1h-16zM1 12h14v1h-14z"/>'};
+const icon = t => '<svg class="kind" viewBox="0 0 16 16" aria-hidden="true">' + art[t] + '</svg>';
+boxes.forEach(b => b.insertAdjacentHTML("afterend", icon(b.dataset.type)));
+const FKEY = KEY + "-filters";
+let off = [];
+try { off = JSON.parse(localStorage.getItem(FKEY)) || []; } catch (e) {}
+const bar2 = document.createElement("div");
+bar2.className = "filters";
+const kinds = [...new Set(boxes.map(b => b.dataset.type))];
+function plural(t){
+  if (names[t] === "Candle/lantern") return "Candles/lanterns";
+  return names[t].endsWith("s") ? names[t] : names[t] + "s";
+}
+function applyFilters(){
+  boxes.forEach(b => b.closest(".card").hidden = off.includes(b.dataset.type));
+  document.querySelectorAll("section").forEach(s => s.hidden = !s.querySelector(".card:not([hidden])"));
+  bar2.querySelectorAll("button").forEach(x => x.setAttribute("aria-pressed", !off.includes(x.dataset.kind)));
+}
+kinds.forEach(t => {
+  const x = document.createElement("button");
+  x.className = "kind-filter";
+  x.dataset.kind = t;
+  x.innerHTML = icon(t) + plural(t);
+  x.onclick = () => {
+    off = off.includes(t) ? off.filter(k => k !== t) : off.concat(t);
+    try { localStorage.setItem(FKEY, JSON.stringify(off)); } catch (e) {}
+    applyFilters();
+  };
+  bar2.appendChild(x);
+});
+const hint = document.createElement("div");
+hint.className = "hint";
+hint.textContent = "Show or hide by type:";
+list.before(hint, bar2);
+applyFilters();
+
+// collapse whole chapters: only the heading and its box stay visible
+const CKEY = KEY + "-chapters";
+let shut = [];
+try { shut = JSON.parse(localStorage.getItem(CKEY)) || []; } catch (e) {}
+const sections = [...list.querySelectorAll("section")];
+function applyShut(){
+  sections.forEach(s => {
+    const h = s.querySelector("h2"), title = h.dataset.title;
+    s.classList.toggle("shut", shut.includes(title));
+    h.querySelector("input").checked = shut.includes(title);
+  });
+  try { localStorage.setItem(CKEY, JSON.stringify(shut)); } catch (e) {}
+}
+sections.forEach((s, i) => {
+  const h = s.querySelector("h2");
+  h.dataset.title = chapters[i][0];
+  const l = document.createElement("label");
+  l.className = "collapse";
+  l.innerHTML = '<input type="checkbox"><span>Collapse</span>';
+  h.appendChild(l);
+  l.querySelector("input").addEventListener("change", e => {
+    e.stopPropagation();   // not a collectible: no tick saved, no sound
+    shut = shut.filter(t => t !== h.dataset.title);
+    if (e.target.checked) shut.push(h.dataset.title);
+    applyShut();
+  });
+});
+document.getElementById("reset").addEventListener("click", () => {
+  if (!Object.values(done).some(Boolean)) { shut = []; applyShut(); }
+});
+applyShut();
 </script>
 </body>
 </html>
